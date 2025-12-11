@@ -1,0 +1,85 @@
+<div class="app-container">
+  <!-- Sidebar - Affichée uniquement si connecté et pas sur la page de connexion -->
+  <aside class="sidebar" [class.collapsed]="sidebarCollapsed" *ngIf="isAuthenticated && !isLoginPage">
+    <div class="sidebar-header">
+      <div class="sidebar-logo" *ngIf="!sidebarCollapsed">
+        <i class="material-icons">assessment</i>
+        <span class="logo-text">Reporting App</span>
+      </div>
+      <button class="sidebar-toggle" (click)="toggleSidebar()" [title]="sidebarCollapsed ? 'Développer' : 'Réduire'">
+        <i class="material-icons">{{ sidebarCollapsed ? 'menu' : 'menu_open' }}</i>
+      </button>
+    </div>
+    
+    <nav class="sidebar-nav">
+      <a routerLink="/upload-table" routerLinkActive="active" class="nav-item">
+        <i class="material-icons">cloud_upload</i>
+        <span class="nav-text" *ngIf="!sidebarCollapsed">Upload & Tableau</span>
+      </a>
+      <a routerLink="/tables-view" routerLinkActive="active" class="nav-item">
+        <i class="material-icons">table_view</i>
+        <span class="nav-text" *ngIf="!sidebarCollapsed">Visualisation Tableaux</span>
+      </a>
+      <a routerLink="/dr-performance" routerLinkActive="active" class="nav-item">
+        <i class="material-icons">analytics</i>
+        <span class="nav-text" *ngIf="!sidebarCollapsed">Periodique</span>
+      </a>
+      <a routerLink="/anomaly-table" routerLinkActive="active" class="nav-item highlight" title="Récapitulatif Global des Anomalies">
+        <i class="material-icons">assessment</i>
+        <span class="nav-text" *ngIf="!sidebarCollapsed">Récapitulatif Anomalies</span>
+        <span class="nav-badge" *ngIf="!sidebarCollapsed">Nouveau</span>
+      </a>
+      <a routerLink="/providers" routerLinkActive="active" class="nav-item">
+        <i class="material-icons">business</i>
+        <span class="nav-text" *ngIf="!sidebarCollapsed">Prestataires</span>
+      </a>
+      <a routerLink="/" routerLinkActive="active" class="nav-item">
+        <i class="material-icons">dashboard</i>
+        <span class="nav-text" *ngIf="!sidebarCollapsed">Dashboard</span>
+      </a>
+    </nav>
+    
+    <div class="sidebar-footer" *ngIf="!sidebarCollapsed">
+      <div class="user-info" *ngIf="currentUser">
+        <div class="user-name">
+          <i class="material-icons">account_circle</i>
+          <span>{{ currentUser.username }}</span>
+        </div>
+      </div>
+      <button class="logout-button" (click)="logout()" title="Déconnexion">
+        <i class="material-icons">logout</i>
+        <span>Déconnexion</span>
+      </button>
+      <div class="app-version">v1.0.0</div>
+    </div>
+  </aside>
+
+  <!-- Main Content -->
+  <main class="app-main" [class.sidebar-open]="!sidebarCollapsed && isAuthenticated && !isLoginPage">
+    <!-- Router outlet pour la navigation -->
+    <router-outlet></router-outlet>
+    
+    <!-- Contenu par défaut si pas de route -->
+    <div *ngIf="!isRouteActive() && isAuthenticated" class="default-content">
+      <!-- Composant de démonstration -->
+      <app-demo></app-demo>
+
+      <!-- Composant d'upload des fichiers -->
+      <app-file-upload 
+        (filesSelected)="onFilesSelected($event)">
+      </app-file-upload>
+
+      <!-- Indicateur de chargement -->
+      <div *ngIf="isLoading" class="loading-container">
+        <mat-spinner diameter="50"></mat-spinner>
+        <p>Traitement des fichiers en cours...</p>
+      </div>
+
+      <!-- Composant d'affichage des résultats SONATEL -->
+      <app-sonatel-display 
+        *ngIf="results && !isLoading"
+        [results]="results">
+      </app-sonatel-display>
+    </div>
+  </main>
+</div>

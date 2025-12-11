@@ -1,0 +1,277 @@
+<div class="dr-performance-page-container">
+  <!-- En-tête moderne -->
+  <div class="page-header">
+    <div class="header-content">
+      <div class="header-title-section">
+        <div class="header-icon">
+          <i class="material-icons">analytics</i>
+        </div>
+        <div class="header-text">
+          <h1>Periodique</h1>
+          <p>Analyse détaillée des anomalies par Direction Régionale</p>
+        </div>
+      </div>
+      <div class="header-actions">
+        <!-- Filtres de période -->
+        <div class="period-filters">
+          <button 
+            class="btn btn-filter" 
+            [class.active]="selectedPeriod === 'MENSUEL'"
+            (click)="selectPeriod('MENSUEL')">
+            MENSUEL
+          </button>
+          <button 
+            class="btn btn-filter" 
+            [class.active]="selectedPeriod === 'TRIMESTRIEL'"
+            (click)="selectPeriod('TRIMESTRIEL')">
+            TRIMESTRIEL
+          </button>
+          <button 
+            class="btn btn-filter" 
+            [class.active]="selectedPeriod === 'SEMESTRIEL'"
+            (click)="selectPeriod('SEMESTRIEL')">
+            SEMESTRIEL
+          </button>
+          <button 
+            class="btn btn-filter" 
+            [class.active]="selectedPeriod === 'ANNUEL'"
+            (click)="selectPeriod('ANNUEL')">
+            ANNUEL
+          </button>
+        </div>
+        
+        <!-- Sélecteur de mois (affiché uniquement si MENSUEL est sélectionné) -->
+        <div class="month-selector" *ngIf="selectedPeriod === 'MENSUEL' && availableMonths.length > 0">
+          <label class="month-selector-label">Sélectionner un mois :</label>
+          <div class="month-buttons">
+            <button 
+              *ngFor="let month of availableMonths"
+              class="btn btn-month"
+              [class.active]="selectedMonth && selectedMonth.year === month.year && selectedMonth.month === month.month"
+              (click)="selectMonth(month.year, month.month)">
+              {{ month.label }}
+            </button>
+          </div>
+        </div>
+        
+        <!-- Sélecteur de trimestre (affiché uniquement si TRIMESTRIEL est sélectionné) -->
+        <div class="month-selector" *ngIf="selectedPeriod === 'TRIMESTRIEL' && availableQuarters.length > 0">
+          <label class="month-selector-label">Sélectionner un trimestre :</label>
+          <div class="month-buttons">
+            <button 
+              *ngFor="let quarter of availableQuarters"
+              class="btn btn-month"
+              [class.active]="selectedQuarter && selectedQuarter.year === quarter.year && selectedQuarter.quarter === quarter.quarter"
+              (click)="selectQuarter(quarter.year, quarter.quarter)">
+              {{ quarter.label }}
+            </button>
+          </div>
+        </div>
+        <button class="btn btn-modern btn-export" (click)="exportPerformanceReport()" [disabled]="!hasUploadedData">
+          <i class="material-icons">file_download</i>
+          <span>Exporter</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+<div class="dr-performance-table-container">
+
+  <!-- Message si pas de données -->
+  <div class="no-data-message" *ngIf="!hasUploadedData && !isLoading">
+    <div class="no-data-content">
+      <div class="no-data-icon">📊</div>
+      <h3>Aucune donnée uploadée</h3>
+      <p>Pour voir les performances par DR, veuillez d'abord uploader vos fichiers ENR et ANO.</p>
+      <button class="btn btn-primary" routerLink="/upload-table">
+        📤 Aller à l'upload
+      </button>
+    </div>
+  </div>
+
+  <!-- Message si données chargées mais aucune DR trouvée -->
+  <div class="no-data-message" *ngIf="hasUploadedData && !isLoading && drPerformanceData.length === 0 && (rawEnrData.length > 0 || rawAnoData.length > 0)">
+    <div class="no-data-content">
+      <div class="no-data-icon">⚠️</div>
+      <h3>Données chargées mais aucune DR trouvée</h3>
+      <p>Les données ont été chargées ({{ rawEnrData.length }} ENR, {{ rawAnoData.length }} ANO) mais aucune Direction Régionale n'a été trouvée.</p>
+      <p style="font-size: 0.9em; color: #666; margin-top: 10px;">
+        Vérifiez que vos données contiennent une colonne "DR", "DRV", ou "Direction Régionale".
+      </p>
+      <button class="btn btn-primary" (click)="refreshData()">
+        🔄 Réessayer
+      </button>
+    </div>
+  </div>
+
+  <!-- Indicateur de chargement -->
+  <div class="loading-indicator" *ngIf="isLoading">
+    <div class="spinner"></div>
+    <span>Traitement des données en cours...</span>
+  </div>
+
+  <!-- RÉCAPITULATIF GLOBAL DES ANOMALIES -->
+  <div class="anomaly-summary-section" *ngIf="hasUploadedData && !isLoading && (drPerformanceData.length > 0 || rawEnrData.length > 0 || rawAnoData.length > 0)">
+    <div class="summary-card">
+      <div class="summary-header">
+        <div class="header-icon-large">
+          <i class="material-icons">assessment</i>
+        </div>
+        <div class="header-text-content">
+          <h2>RÉCAPITULATIF GLOBAL DES ANOMALIES</h2>
+          <p class="header-subtitle">Vue d'ensemble des performances globales par Direction Régionale</p>
+        </div>
+      </div>
+      <div class="summary-content">
+        <div class="summary-info-box">
+          <div class="info-icon">
+            <i class="material-icons">info</i>
+          </div>
+          <p>Ce rapport permet de dégager le taux global des anomalies suivant le volume des enregistrements par Direction Régionale.</p>
+        </div>
+        <div class="summary-metrics">
+          <div class="metric-box teal">
+            <div class="metric-icon">
+              <i class="material-icons">warning</i>
+            </div>
+            <div class="metric-content">
+              <div class="metric-label">ANOMALIES</div>
+              <div class="metric-value">{{ globalAnomalyStats.totalAnomalies | number }}</div>
+            </div>
+          </div>
+          <div class="metric-box teal">
+            <div class="metric-icon">
+              <i class="material-icons">description</i>
+            </div>
+            <div class="metric-content">
+              <div class="metric-label">ENREGISTREMENTS</div>
+              <div class="metric-value">{{ globalAnomalyStats.totalEnregistrements | number }}</div>
+            </div>
+          </div>
+          <div class="metric-box orange">
+            <div class="metric-icon">
+              <i class="material-icons">trending_up</i>
+            </div>
+            <div class="metric-content">
+              <div class="metric-label">TAUX</div>
+              <div class="metric-value">{{ globalAnomalyStats.tauxGlobal | number:'1.1-1' }}%</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Indicateur de période sélectionnée -->
+  <div class="period-indicator" *ngIf="hasUploadedData && !isLoading">
+    <div class="period-badge">
+      <i class="material-icons">calendar_today</i>
+      <span>{{ getPeriodLabel() }}</span>
+    </div>
+    <div class="filter-stats" *ngIf="filteredStats.totalEnr > 0 || filteredStats.totalAno > 0">
+      <span class="filter-stat-item">
+        <i class="material-icons">description</i>
+        {{ filteredStats.filteredEnrCount | number }} / {{ filteredStats.totalEnr | number }} ENR
+      </span>
+      <span class="filter-stat-item">
+        <i class="material-icons">warning</i>
+        {{ filteredStats.filteredAnoCount | number }} / {{ filteredStats.totalAno | number }} ANO
+      </span>
+    </div>
+  </div>
+
+  <!-- Diagramme d'évolution par période -->
+  <div class="monthly-evolution-section" *ngIf="hasUploadedData && !isLoading && monthlyEvolutionData.size > 0">
+    <div class="evolution-card">
+      <div class="evolution-header">
+        <div class="evolution-icon">
+          <i class="material-icons">show_chart</i>
+        </div>
+        <div class="evolution-title">
+          <h2>ÉVOLUTION MENSUELLE</h2>
+          <p>Analyse de l'évolution des anomalies et enregistrements par mois</p>
+        </div>
+      </div>
+      <div class="evolution-content">
+        <div class="chart-container-wrapper">
+          <canvas id="monthlyEvolutionChart"></canvas>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ANOMALIES PAR DIRECTION REGIONALE (DR) -->
+  <div class="anomalies-by-dr-section" *ngIf="hasUploadedData && !isLoading && anomaliesByDR.length > 0">
+    <div class="dr-anomalies-card">
+      <div class="dr-anomalies-header">
+        <div class="dr-header-icon">
+          <i class="material-icons">location_city</i>
+        </div>
+        <div class="dr-header-text">
+          <h2>ANOMALIES PAR DIRECTION REGIONALE (DR)</h2>
+          <p class="dr-subtitle">Répartition globale des anomalies par DR</p>
+          <!-- Indicateur de période pour l'impression -->
+          <div class="period-indicator-badge">
+            <i class="material-icons">calendar_today</i>
+            <span class="period-indicator-text">
+              <strong>Période :</strong> {{ getDetailedPeriodLabel() }}
+            </span>
+          </div>
+        </div>
+        <div class="dr-header-actions">
+          <button class="btn-print-dr-section" (click)="printDRSection()" title="Imprimer la section ANOMALIES PAR DR">
+            <i class="material-icons">print</i>
+            <span class="btn-text">Imprimer</span>
+          </button>
+        </div>
+      </div>
+      <div class="dr-anomalies-content">
+        <div class="dr-table-container">
+          <table class="dr-anomalies-table">
+            <thead>
+              <tr>
+                <th>DR</th>
+                <th class="text-center">ENR</th>
+                <th class="text-center">ANO</th>
+                <th class="text-center">TAUX</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr *ngFor="let dr of anomaliesByDR; let i = index" [class]="'row-' + (i % 2)">
+                <td class="dr-name"><strong>{{ dr.dr }}</strong></td>
+                <td class="text-center">{{ dr.enr | number }}</td>
+                <td class="text-center">{{ dr.ano | number }}</td>
+                <td class="text-center">
+                  <span class="taux-badge" [style.background-color]="getDRBarColor(dr.dr)">
+                    {{ dr.taux | number:'1.1-1' }}%
+                  </span>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="dr-chart-container">
+          <div class="dr-chart-header">
+            <h4>TAUX GLOBAL DES ANOMALIES PAR DR</h4>
+          </div>
+          <div class="dr-chart-bars-horizontal">
+            <div class="dr-bar-item-horizontal" *ngFor="let dr of anomaliesByDR; let i = index">
+              <div class="dr-bar-label-horizontal">{{ dr.dr }}</div>
+              <div class="dr-bar-wrapper-horizontal">
+                <div class="dr-bar-horizontal" 
+                     [style.width.%]="getDRBarWidth(dr.taux)"
+                     [style.background]="getDRBarGradient(dr.dr, dr.taux)"
+                     [style.box-shadow]="'0 2px 8px ' + getDRBarColor(dr.dr) + '80'">
+                  <span class="dr-bar-value-horizontal">{{ dr.taux | number:'1.1-1' }}%</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+</div>

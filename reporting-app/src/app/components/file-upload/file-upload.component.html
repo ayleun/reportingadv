@@ -1,0 +1,75 @@
+<mat-card class="upload-card">
+  <mat-card-header>
+    <mat-card-title>Upload des fichiers Excel - SONATEL</mat-card-title>
+    <mat-card-subtitle>Sélectionnez les fichiers ENR (Enregistrements) et ANO (Anomalies)</mat-card-subtitle>
+  </mat-card-header>
+  
+  <mat-card-content>
+    <div class="upload-container">
+      <!-- ENR File Upload -->
+      <div class="file-upload-section">
+        <h3>Fichier ENR (Enregistrements)</h3>
+        <div class="file-input-container">
+          <input 
+            type="file" 
+            accept=".xlsx" 
+            (change)="onFileSelected($event, 'enr')"
+            #enrInput
+            [disabled]="isUploading"
+            style="display: none;">
+          <button 
+            mat-raised-button 
+            color="primary" 
+            (click)="enrInput.click()"
+            [disabled]="isUploading">
+            <mat-icon>upload_file</mat-icon>
+            Sélectionner ENR
+          </button>
+          <div *ngIf="enrFile" class="file-info">
+            <mat-icon>description</mat-icon>
+            <span>{{ enrFile.name }}</span>
+            <button mat-icon-button (click)="removeFile('enr')" [disabled]="isUploading">
+              <mat-icon>close</mat-icon>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- ANO File Upload -->
+      <div class="file-upload-section">
+        <h3>Fichier ANO (Anomalies)</h3>
+        <div class="file-input-container">
+          <input 
+            type="file" 
+            accept=".xlsx" 
+            (change)="onFileSelected($event, 'ano')"
+            #anoInput
+            [disabled]="isUploading"
+            style="display: none;">
+          <button 
+            mat-raised-button 
+            color="primary" 
+            (click)="anoInput.click()"
+            [disabled]="isUploading">
+            <mat-icon>upload_file</mat-icon>
+            Sélectionner ANO
+          </button>
+          <div *ngIf="anoFile" class="file-info">
+            <mat-icon>description</mat-icon>
+            <span>{{ anoFile.name }}</span>
+            <button mat-icon-button (click)="removeFile('ano')" [disabled]="isUploading">
+              <mat-icon>close</mat-icon>
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Progress Bar -->
+    <div *ngIf="isUploading" class="progress-container">
+      <mat-progress-bar mode="determinate" [value]="uploadProgress"></mat-progress-bar>
+      <p>Traitement en cours...</p>
+    </div>
+  </mat-card-content>
+</mat-card>
+

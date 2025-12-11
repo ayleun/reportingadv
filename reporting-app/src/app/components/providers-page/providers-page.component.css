@@ -1,0 +1,1269 @@
+/* Styles généraux de la page */
+.provider-page-container {
+  min-height: 100vh;
+  background: linear-gradient(135deg, #f5f7fa 0%, #e9ecef 100%);
+  padding: 0;
+}
+
+.provider-table-container {
+  padding: 30px;
+  max-width: 1600px;
+  margin: 0 auto;
+  font-family: 'Roboto', 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+}
+
+/* En-tête moderne */
+.page-header {
+  background: linear-gradient(135deg, #ff9800 0%, #f57c00 100%);
+  color: white;
+  padding: 30px;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+  margin-bottom: 30px;
+}
+
+.header-content {
+  max-width: 1600px;
+  margin: 0 auto;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 20px;
+}
+
+.header-title-section {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+}
+
+.header-icon {
+  width: 60px;
+  height: 60px;
+  background: rgba(255, 255, 255, 0.2);
+  border-radius: 16px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  backdrop-filter: blur(10px);
+}
+
+.header-icon i {
+  font-size: 32px;
+}
+
+.header-text h1 {
+  margin: 0;
+  font-size: 2rem;
+  font-weight: 700;
+}
+
+.header-text p {
+  margin: 5px 0 0 0;
+  font-size: 1rem;
+  opacity: 0.9;
+}
+
+.header-actions {
+  display: flex;
+  gap: 15px;
+}
+
+.btn {
+  padding: 12px 24px;
+  border: none;
+  border-radius: 8px;
+  font-weight: 600;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  transition: all 0.3s ease;
+  font-size: 0.95rem;
+}
+
+.btn-modern {
+  background: rgba(255, 255, 255, 0.2);
+  color: white;
+  backdrop-filter: blur(10px);
+  border: 1px solid rgba(255, 255, 255, 0.3);
+}
+
+.btn-modern:hover:not(:disabled) {
+  background: rgba(255, 255, 255, 0.3);
+  transform: translateY(-2px);
+}
+
+.btn-modern:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.btn-primary {
+  background: linear-gradient(135deg, #ff9800 0%, #f57c00 100%);
+  color: white;
+}
+
+.btn-primary:hover {
+  opacity: 0.9;
+  transform: translateY(-2px);
+}
+
+/* Section ANOMALIES PAR PRESTATAIRE */
+.anomalies-by-provider-section {
+  margin: 40px 0;
+}
+
+.provider-anomalies-card {
+  background: white;
+  border-radius: 16px;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+  overflow: hidden;
+}
+
+.provider-anomalies-header {
+  background: linear-gradient(135deg, #00695c 0%, #00897b 100%);
+  color: white;
+  padding: 25px 30px;
+  display: flex;
+  align-items: center;
+  gap: 20px;
+}
+
+.provider-header-icon {
+  width: 50px;
+  height: 50px;
+  background: rgba(255, 255, 255, 0.2);
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.provider-header-icon i {
+  font-size: 28px;
+}
+
+.provider-header-text h2 {
+  margin: 0;
+  font-size: 1.5rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+}
+
+.provider-subtitle {
+  margin: 5px 0 0 0;
+  font-size: 0.95rem;
+  opacity: 0.9;
+}
+
+.provider-anomalies-content {
+  padding: 30px;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 30px;
+}
+
+.provider-table-container {
+  overflow-x: auto;
+}
+
+.provider-anomalies-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.9rem;
+}
+
+.provider-anomalies-table thead {
+  background: #ff9800;
+  color: white;
+}
+
+.provider-anomalies-table thead th {
+  padding: 12px 15px;
+  text-align: left;
+  font-weight: 700;
+  font-size: 0.85rem;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.provider-anomalies-table thead th.text-center {
+  text-align: center;
+}
+
+.provider-anomalies-table tbody td {
+  padding: 12px 15px;
+  border-bottom: 1px solid #e0e0e0;
+  color: #333;
+}
+
+.provider-anomalies-table tbody tr.row-0 {
+  background: white;
+}
+
+.provider-anomalies-table tbody tr.row-1 {
+  background: #f9f9f9;
+}
+
+.provider-anomalies-table tbody tr:hover {
+  background-color: #f5f5f5;
+}
+
+.provider-name {
+  font-weight: 700;
+  color: #333;
+}
+
+.taux-badge {
+  display: inline-block;
+  padding: 6px 12px;
+  border-radius: 20px;
+  color: white;
+  font-weight: 700;
+  font-size: 0.9rem;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.15);
+}
+
+/* Graphique horizontal */
+.provider-chart-container {
+  background: #fafafa;
+  border-radius: 12px;
+  padding: 20px;
+}
+
+.provider-chart-header {
+  margin-bottom: 20px;
+}
+
+.provider-chart-header h4 {
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 700;
+  color: #333;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.provider-chart-bars-horizontal {
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+  min-height: 300px;
+}
+
+.provider-bar-item-horizontal {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+  min-height: 40px;
+}
+
+.provider-bar-label-horizontal {
+  min-width: 100px;
+  font-weight: 700;
+  font-size: 0.9rem;
+  color: #333;
+  text-align: right;
+}
+
+.provider-bar-wrapper-horizontal {
+  flex: 1;
+  height: 35px;
+  background: #e0e0e0;
+  border-radius: 4px;
+  position: relative;
+  overflow: visible;
+  display: flex;
+  align-items: center;
+}
+
+.provider-bar-horizontal {
+  height: 100%;
+  min-width: 30px;
+  border-radius: 4px;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  padding-right: 10px;
+  transition: all 0.3s ease;
+  position: relative;
+}
+
+.provider-bar-horizontal:hover {
+  opacity: 0.9;
+  filter: brightness(1.1);
+}
+
+.provider-bar-value-horizontal {
+  color: white;
+  font-weight: 700;
+  font-size: 0.85rem;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.3);
+  white-space: nowrap;
+}
+
+@media (max-width: 1024px) {
+  .provider-anomalies-content {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* DÉTAILS PAR PRESTATAIRE : AGENCE, AGENT, ENR, ANO, TAUX */
+.provider-details-section {
+  margin: 40px 0;
+}
+
+.provider-details-container {
+  margin-bottom: 40px;
+}
+
+.provider-details-card {
+  background: white;
+  border-radius: 16px;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+  overflow: hidden;
+}
+
+.provider-details-header {
+  background: linear-gradient(135deg, #ff9800 0%, #f57c00 100%);
+  color: white;
+  padding: 20px 30px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.provider-details-header h2 {
+  margin: 0;
+  font-size: 1.5rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+}
+
+.provider-count {
+  background: rgba(255, 255, 255, 0.2);
+  padding: 8px 16px;
+  border-radius: 20px;
+  font-weight: 600;
+  font-size: 0.9rem;
+}
+
+.provider-details-content {
+  padding: 30px;
+  overflow-x: auto;
+}
+
+/* Accordéon par agence */
+.agency-accordion {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+}
+
+.agency-item {
+  border: 1px solid #e0e0e0;
+  border-radius: 8px;
+  margin-bottom: 10px;
+  overflow: hidden;
+  background: white;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+}
+
+.agency-header {
+  background: #f5f5f5;
+  padding: 15px 20px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  border-bottom: 2px solid #ff9800;
+  user-select: none;
+}
+
+.agency-header:hover {
+  background: #eeeeee;
+}
+
+.agency-header-left {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+  flex: 1;
+}
+
+.expand-icon {
+  font-size: 24px;
+  color: #ff9800;
+  transition: transform 0.3s ease;
+}
+
+.expand-icon.expanded {
+  transform: rotate(180deg);
+}
+
+.agency-name {
+  font-size: 1.1rem;
+  font-weight: 700;
+  color: #333;
+}
+
+.agency-header-right {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+}
+
+.agency-total-enr,
+.agency-total-ano {
+  font-weight: 700;
+  font-size: 1rem;
+  color: #333;
+  min-width: 60px;
+  text-align: center;
+}
+
+.agency-total-taux {
+  display: inline-block;
+  padding: 6px 12px;
+  border-radius: 16px;
+  font-weight: 700;
+  font-size: 0.9rem;
+  min-width: 70px;
+  text-align: center;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.15);
+}
+
+.agency-content {
+  background: #fafafa;
+  border-top: 1px solid #e0e0e0;
+  animation: slideDown 0.3s ease;
+}
+
+@keyframes slideDown {
+  from {
+    opacity: 0;
+    max-height: 0;
+  }
+  to {
+    opacity: 1;
+    max-height: 1000px;
+  }
+}
+
+.agency-agents-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.9rem;
+  table-layout: auto;
+}
+
+.agency-agents-table thead {
+  background: #ff9800;
+  color: white;
+}
+
+.agency-agents-table thead th {
+  padding: 10px 15px;
+  text-align: left;
+  font-weight: 700;
+  font-size: 0.85rem;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  word-wrap: break-word;
+  overflow-wrap: break-word;
+  white-space: normal;
+}
+
+.agency-agents-table thead th.text-center {
+  text-align: center;
+}
+
+.agency-agents-table tbody td {
+  padding: 10px 15px;
+  border-bottom: 1px solid #e0e0e0;
+  color: #333;
+  word-wrap: break-word;
+  overflow-wrap: break-word;
+  white-space: normal;
+  max-width: 300px;
+}
+
+.agency-agents-table tbody td:first-child {
+  min-width: 120px;
+  max-width: 350px;
+}
+
+.agency-agents-table tbody tr.row-0 {
+  background: white;
+}
+
+.agency-agents-table tbody tr.row-1 {
+  background: #f9f9f9;
+}
+
+.agency-agents-table tbody tr:hover {
+  background-color: #f5f5f5;
+}
+
+.taux-badge-small {
+  display: inline-block;
+  padding: 4px 10px;
+  border-radius: 12px;
+  font-weight: 700;
+  font-size: 0.85rem;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.15);
+}
+
+@media (max-width: 768px) {
+  .provider-details-header {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 10px;
+  }
+  
+  .provider-details-header h2 {
+    font-size: 1.2rem;
+  }
+  
+  .provider-details-table {
+    font-size: 0.85rem;
+  }
+  
+  .provider-details-table thead th,
+  .provider-details-table tbody td {
+    padding: 8px 10px;
+  }
+}
+
+/* RÉCAPITULATIF DES ANOMALIES PAR PRESTATAIRE */
+.provider-recap-section {
+  margin: 50px 0;
+}
+
+.provider-recap-container {
+  margin-bottom: 50px;
+}
+
+.provider-recap-card {
+  background: #fafafa;
+  border-radius: 12px;
+  padding: 0;
+  position: relative;
+  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+  overflow: hidden;
+}
+
+/* En-tête bandeau */
+.provider-recap-header-banner {
+  background: #00695c;
+  color: white;
+  padding: 20px 30px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  position: relative;
+  z-index: 1;
+}
+
+/* Bouton d'impression pour chaque bloc */
+.btn-print-provider {
+  background: rgba(255, 255, 255, 0.2);
+  color: white;
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  padding: 10px 20px;
+  border-radius: 8px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 600;
+  font-size: 0.9rem;
+  transition: all 0.3s ease;
+  backdrop-filter: blur(10px);
+  position: absolute;
+  right: 120px;
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 5;
+}
+
+.btn-print-provider:hover {
+  background: rgba(255, 255, 255, 0.3);
+  border-color: rgba(255, 255, 255, 0.5);
+  transform: translateY(-50%) translateY(-2px);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+}
+
+.btn-print-provider i {
+  font-size: 20px;
+}
+
+.btn-print-provider span {
+  white-space: nowrap;
+}
+
+@media (max-width: 768px) {
+  .btn-print-provider span {
+    display: none;
+  }
+  
+  .btn-print-provider {
+    padding: 10px;
+    right: 10px;
+  }
+}
+
+.provider-recap-title {
+  margin: 0;
+  font-size: 1.8rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+}
+
+/* Badge prestataire en losange */
+.provider-recap-badge-diamond {
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 140px;
+  height: 140px;
+  background: linear-gradient(135deg, #ff9800 0%, #f57c00 100%);
+  color: white;
+  font-weight: 700;
+  font-size: 1rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  clip-path: polygon(50% 0%, 100% 50%, 50% 100%, 0% 50%);
+  transform: translateX(15%) translateY(-15%) rotate(45deg);
+  box-shadow: 0 2px 8px rgba(255, 152, 0, 0.3);
+  z-index: 10;
+  overflow: visible;
+}
+
+.provider-recap-badge-diamond span {
+  transform: rotate(-45deg);
+  white-space: normal;
+  font-size: 0.85rem;
+  font-weight: 700;
+  text-align: center;
+  line-height: 1.3;
+  word-wrap: break-word;
+  overflow-wrap: break-word;
+  max-width: 110px;
+  padding: 8px 5px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  width: 100%;
+  height: 100%;
+}
+
+/* Contenu principal sous le bandeau */
+.provider-recap-content {
+  padding: 30px;
+  margin-top: -20px;
+  position: relative;
+  z-index: 0;
+}
+
+.provider-recap-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 25px;
+}
+
+.provider-recap-table-card {
+  background: white;
+  border-radius: 8px;
+  overflow: visible;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+}
+
+.provider-recap-table-card .provider-recap-table {
+  overflow: visible;
+}
+
+.provider-recap-table-header {
+  background: #ff9800;
+  color: white;
+  padding: 15px 20px;
+}
+
+.provider-recap-table-header h3 {
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.provider-recap-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.9rem;
+  table-layout: auto;
+}
+
+.provider-recap-table thead th {
+  padding: 12px 15px;
+  text-align: left;
+  font-weight: 700;
+  font-size: 0.85rem;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  background: #ff9800;
+  color: white;
+  border-bottom: 2px solid rgba(255, 255, 255, 0.2);
+  word-wrap: break-word;
+  overflow-wrap: break-word;
+  white-space: normal;
+}
+
+.provider-recap-table thead th.text-center {
+  text-align: center;
+}
+
+.provider-recap-table tbody td {
+  padding: 10px 15px;
+  border-bottom: 1px solid #e0e0e0;
+  color: #333;
+  word-wrap: break-word;
+  overflow-wrap: break-word;
+  white-space: normal;
+  max-width: 300px;
+}
+
+.provider-recap-table tbody td:first-child {
+  min-width: 150px;
+  max-width: 400px;
+}
+
+.provider-recap-table tbody tr:hover {
+  background-color: #f8f9fa;
+}
+
+.provider-recap-table tbody tr:last-child td {
+  border-bottom: none;
+}
+
+/* RÉCAPITULATIF GLOBAL DES ANOMALIES */
+.anomaly-summary-section {
+  margin: 30px 0;
+}
+
+.summary-card {
+  background: white;
+  border-radius: 16px;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+  overflow: hidden;
+}
+
+.summary-header {
+  background: linear-gradient(135deg, #00695c 0%, #00897b 100%);
+  color: white;
+  padding: 25px 30px;
+  display: flex;
+  align-items: center;
+  gap: 20px;
+}
+
+.header-icon-large {
+  width: 60px;
+  height: 60px;
+  background: rgba(255, 255, 255, 0.2);
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.header-icon-large i {
+  font-size: 32px;
+}
+
+.header-text-content h2 {
+  margin: 0;
+  font-size: 1.5rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+}
+
+.header-subtitle {
+  margin: 5px 0 0 0;
+  font-size: 0.95rem;
+  opacity: 0.9;
+}
+
+.summary-content {
+  padding: 30px;
+}
+
+.summary-info-box {
+  background: #e3f2fd;
+  border-left: 4px solid #2196f3;
+  padding: 15px 20px;
+  border-radius: 8px;
+  margin-bottom: 25px;
+  display: flex;
+  align-items: center;
+  gap: 15px;
+}
+
+.info-icon {
+  color: #2196f3;
+}
+
+.summary-info-box p {
+  margin: 0;
+  color: #333;
+  font-size: 0.95rem;
+}
+
+.summary-metrics {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 20px;
+}
+
+.metric-box {
+  background: white;
+  border-radius: 12px;
+  padding: 20px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+  display: flex;
+  align-items: center;
+  gap: 15px;
+  transition: all 0.3s ease;
+}
+
+.metric-box:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+}
+
+.metric-box.teal {
+  background: linear-gradient(135deg, #00695c 0%, #00897b 100%);
+  color: white;
+}
+
+.metric-box.orange {
+  background: linear-gradient(135deg, #ff9800 0%, #f57c00 100%);
+  color: white;
+}
+
+.metric-icon {
+  width: 50px;
+  height: 50px;
+  background: rgba(255, 255, 255, 0.2);
+  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.metric-icon i {
+  font-size: 24px;
+}
+
+.metric-content {
+  flex: 1;
+}
+
+.metric-label {
+  font-size: 0.85rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  opacity: 0.9;
+  margin-bottom: 5px;
+}
+
+.metric-value {
+  font-size: 2rem;
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+/* TOP 5 PAR AGENCES ET FRANCHISES */
+.top5-agencies-section {
+  margin: 40px 0;
+}
+
+.top5-card {
+  background: white;
+  border-radius: 16px;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+  overflow: hidden;
+}
+
+.top5-header {
+  background: linear-gradient(135deg, #ff9800 0%, #f57c00 100%);
+  color: white;
+  padding: 25px 30px;
+  display: flex;
+  align-items: center;
+  gap: 20px;
+}
+
+.top5-header-icon {
+  width: 50px;
+  height: 50px;
+  background: rgba(255, 255, 255, 0.2);
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.top5-header-icon i {
+  font-size: 28px;
+}
+
+.top5-header h3 {
+  margin: 0;
+  font-size: 1.5rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+}
+
+.top5-content-agencies {
+  padding: 30px;
+}
+
+.top5-agencies-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.9rem;
+}
+
+.top5-agencies-table thead {
+  background: #ff9800;
+  color: white;
+}
+
+.top5-agencies-table thead th {
+  padding: 12px 15px;
+  text-align: left;
+  font-weight: 700;
+  font-size: 0.85rem;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.top5-agencies-table thead th.text-center {
+  text-align: center;
+}
+
+.top5-agencies-table tbody td {
+  padding: 12px 15px;
+  border-bottom: 1px solid #e0e0e0;
+  color: #333;
+}
+
+.top5-agencies-table tbody tr.row-0 {
+  background: white;
+}
+
+.top5-agencies-table tbody tr.row-1 {
+  background: #f9f9f9;
+}
+
+.top5-agencies-table tbody tr:hover {
+  background-color: #f5f5f5;
+}
+
+.agency-name {
+  font-weight: 500;
+}
+
+/* TOP 5 PAR TYPES D'ANOMALIES */
+.top5-section {
+  margin: 40px 0;
+}
+
+.top5-content {
+  padding: 30px;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 30px;
+}
+
+.top5-table-container {
+  overflow-x: auto;
+}
+
+.top5-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.9rem;
+  table-layout: auto;
+}
+
+.top5-table thead {
+  background: #ff9800;
+  color: white;
+}
+
+.top5-table thead th {
+  padding: 12px 15px;
+  text-align: left;
+  font-weight: 700;
+  font-size: 0.85rem;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  word-wrap: break-word;
+  overflow-wrap: break-word;
+  white-space: normal;
+}
+
+.top5-table thead th.text-center {
+  text-align: center;
+}
+
+.top5-table tbody td {
+  padding: 12px 15px;
+  border-bottom: 1px solid #e0e0e0;
+  color: #333;
+  word-wrap: break-word;
+  overflow-wrap: break-word;
+  white-space: normal;
+  max-width: 300px;
+}
+
+.top5-table tbody td:first-child {
+  min-width: 150px;
+  max-width: 400px;
+}
+
+.top5-table tbody tr:hover {
+  background-color: #f5f5f5;
+}
+
+/* Graphique horizontal pour TOP 5 TYPES D'ANOMALIES */
+.top5-chart-container {
+  background: #fafafa;
+  border-radius: 12px;
+  padding: 20px;
+}
+
+.top5-chart-container .chart-bars {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-height: 300px;
+}
+
+.top5-chart-container .bar-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 35px;
+}
+
+.top5-chart-container .bar-wrapper {
+  flex: 1;
+  height: 30px;
+  background: #e0e0e0;
+  border-radius: 4px;
+  position: relative;
+  overflow: visible;
+  display: flex;
+  align-items: center;
+}
+
+.top5-chart-container .bar {
+  height: 100%;
+  min-width: 40px;
+  border-radius: 4px;
+  display: flex;
+  align-items: center;
+  padding-left: 10px;
+  padding-right: 10px;
+  transition: all 0.3s ease;
+  position: relative;
+}
+
+.top5-chart-container .bar-value {
+  color: white;
+  font-weight: 700;
+  font-size: 0.85rem;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.3);
+  white-space: nowrap;
+  margin-right: 8px;
+}
+
+.top5-chart-container .bar-label {
+  min-width: 200px;
+  font-weight: 500;
+  font-size: 0.85rem;
+  color: #333;
+  text-align: left;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.top5-chart-container .chart-legend {
+  display: none;
+}
+
+@media (max-width: 1024px) {
+  .top5-content {
+    grid-template-columns: 1fr;
+  }
+  
+  .provider-recap-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* Messages et indicateurs */
+.no-data-message {
+  text-align: center;
+  padding: 60px 20px;
+}
+
+.no-data-content {
+  max-width: 500px;
+  margin: 0 auto;
+}
+
+.no-data-icon {
+  font-size: 64px;
+  margin-bottom: 20px;
+}
+
+.loading-indicator {
+  text-align: center;
+  padding: 60px 20px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 20px;
+}
+
+.spinner {
+  width: 50px;
+  height: 50px;
+  border: 4px solid #f3f3f3;
+  border-top: 4px solid #ff9800;
+  border-radius: 50%;
+  animation: spin 1s linear infinite;
+}
+
+@keyframes spin {
+  0% { transform: rotate(0deg); }
+  100% { transform: rotate(360deg); }
+}
+
+.taux-badge-small {
+  display: inline-block;
+  padding: 4px 10px;
+  border-radius: 12px;
+  font-weight: 700;
+  font-size: 0.8rem;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2);
+}
+
+@media (max-width: 768px) {
+  .provider-recap-content {
+    padding: 20px;
+  }
+  
+  .provider-recap-header-banner {
+    padding: 15px 20px;
+  }
+  
+  .provider-recap-title {
+    font-size: 1.4rem;
+  }
+  
+  .provider-recap-badge-diamond {
+    width: 120px;
+    height: 120px;
+    font-size: 0.8rem;
+  }
+  
+  .provider-recap-badge-diamond span {
+    max-width: 100px;
+    font-size: 0.75rem;
+  }
+  
+  .provider-recap-table {
+    font-size: 0.85rem;
+  }
+  
+  .provider-recap-table thead th,
+  .provider-recap-table tbody td {
+    padding: 10px 12px;
+  }
+}
+
+.text-center {
+  text-align: center;
+}
+
+/* Styles pour l'impression */
+@media print {
+  .provider-page-container {
+    background: white;
+  }
+  
+  .page-header,
+  .btn,
+  .btn-print-provider,
+  .header-actions,
+  .no-data-message,
+  .loading-indicator {
+    display: none !important;
+  }
+  
+  .provider-recap-card {
+    page-break-inside: avoid;
+    box-shadow: none;
+    border: 1px solid #ddd;
+  }
+  
+  .provider-recap-header-banner {
+    background: #00695c !important;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+  
+  .provider-recap-table-header {
+    background: #ff9800 !important;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+  
+  .provider-recap-table thead {
+    background: #ff9800 !important;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+  
+  .provider-recap-badge-diamond {
+    background: linear-gradient(135deg, #ff9800 0%, #f57c00 100%) !important;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+  
+  .taux-badge,
+  .taux-badge-small {
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+  
+  @page {
+    margin: 1.5cm;
+    size: A4;
+  }
+}

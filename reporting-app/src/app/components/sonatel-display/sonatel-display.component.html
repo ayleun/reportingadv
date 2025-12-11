@@ -1,0 +1,308 @@
+<div class="sonatel-container" *ngIf="results">
+  <!-- En-tête SONATEL -->
+  <mat-card class="header-card">
+    <mat-card-header>
+      <mat-card-title>
+        <mat-icon>business</mat-icon>
+        SONATEL - Rapport de Performance des Prestataires
+      </mat-card-title>
+      <mat-card-subtitle>Visualisation des taux d'anomalies en temps réel</mat-card-subtitle>
+    </mat-card-header>
+  </mat-card>
+
+  <!-- Résumé Global -->
+  <mat-card class="summary-card" *ngIf="globalSummary">
+    <mat-card-header>
+      <mat-card-title>Résumé Global</mat-card-title>
+    </mat-card-header>
+    <mat-card-content>
+      <div class="summary-grid">
+        <div class="summary-item">
+          <div class="summary-value">{{ globalSummary.totalEnr | number }}</div>
+          <div class="summary-label">Total Enregistrements</div>
+        </div>
+        <div class="summary-item">
+          <div class="summary-value">{{ globalSummary.totalAno | number }}</div>
+          <div class="summary-label">Total Anomalies</div>
+        </div>
+        <div class="summary-item">
+          <div class="summary-value" [style.color]="getTauxColor(globalSummary.tauxGlobal)">
+            {{ formatTaux(globalSummary.tauxGlobal) }}
+          </div>
+          <div class="summary-label">Taux Global d'Anomalies</div>
+        </div>
+        <div class="summary-item">
+          <div class="summary-value">{{ globalSummary.nombrePrestataires }}</div>
+          <div class="summary-label">Prestataires</div>
+        </div>
+        <div class="summary-item">
+          <div class="summary-value">{{ globalSummary.nombreAgents }}</div>
+          <div class="summary-label">Agents</div>
+        </div>
+      </div>
+    </mat-card-content>
+  </mat-card>
+
+  <!-- Filtres -->
+  <mat-card class="filters-card">
+    <mat-card-header>
+      <mat-card-title>Filtres</mat-card-title>
+    </mat-card-header>
+    <mat-card-content>
+      <div class="filters-container">
+        <div class="filter-group">
+          <label>Prestataire:</label>
+          <mat-chip-listbox>
+            <mat-chip-option 
+              [selected]="selectedPrestataire === 'Tous'"
+              (click)="onPrestataireChange('Tous')">
+              Tous
+            </mat-chip-option>
+            <mat-chip-option 
+              *ngFor="let prestataire of prestataires"
+              [selected]="selectedPrestataire === prestataire"
+              (click)="onPrestataireChange(prestataire)">
+              {{ prestataire }}
+            </mat-chip-option>
+          </mat-chip-listbox>
+        </div>
+        
+        <div class="filter-group">
+          <label>Agent:</label>
+          <mat-chip-listbox>
+            <mat-chip-option 
+              [selected]="selectedAgent === 'Tous'"
+              (click)="onAgentChange('Tous')">
+              Tous
+            </mat-chip-option>
+            <mat-chip-option 
+              *ngFor="let agent of getAgentsForPrestataire()"
+              [selected]="selectedAgent === agent"
+              (click)="onAgentChange(agent)">
+              {{ agent }}
+            </mat-chip-option>
+          </mat-chip-listbox>
+        </div>
+      </div>
+    </mat-card-content>
+  </mat-card>
+
+  <!-- Onglets pour les différents tableaux -->
+  <mat-tab-group class="tables-tabs">
+    <!-- Onglet Taux d'Anomalies -->
+    <mat-tab label="Taux d'Anomalies">
+      <div class="tab-content">
+        <mat-card>
+          <mat-card-header>
+            <mat-card-title>Taux d'Anomalies par Agent</mat-card-title>
+            <mat-card-subtitle>Calcul: (Nombre d'anomalies / Nombre d'enregistrements) × 100</mat-card-subtitle>
+          </mat-card-header>
+          <mat-card-content>
+            <div class="table-container">
+              <table mat-table [dataSource]="filteredRatesData" class="rates-table">
+                <ng-container matColumnDef="prestataire">
+                  <th mat-header-cell *matHeaderCellDef>Prestataire</th>
+                  <td mat-cell *matCellDef="let element">{{ element.prestataire }}</td>
+                </ng-container>
+
+                <ng-container matColumnDef="agent">
+                  <th mat-header-cell *matHeaderCellDef>Agent</th>
+                  <td mat-cell *matCellDef="let element">{{ element.agent }}</td>
+                </ng-container>
+
+                <ng-container matColumnDef="login">
+                  <th mat-header-cell *matHeaderCellDef>Login</th>
+                  <td mat-cell *matCellDef="let element">{{ element.login }}</td>
+                </ng-container>
+
+                <ng-container matColumnDef="enr">
+                  <th mat-header-cell *matHeaderCellDef>Enregistrements</th>
+                  <td mat-cell *matCellDef="let element">{{ element.enr | number }}</td>
+                </ng-container>
+
+                <ng-container matColumnDef="ano">
+                  <th mat-header-cell *matHeaderCellDef>Anomalies</th>
+                  <td mat-cell *matCellDef="let element">{{ element.ano | number }}</td>
+                </ng-container>
+
+                <ng-container matColumnDef="taux">
+                  <th mat-header-cell *matHeaderCellDef>Taux (%)</th>
+                  <td mat-cell *matCellDef="let element">
+                    <div class="taux-cell">
+                      <span [class]="getTauxClass(element.taux)">
+                        {{ formatTaux(element.taux) }}
+                      </span>
+                      <mat-progress-bar 
+                        mode="determinate" 
+                        [value]="Math.min(element.taux, 20)" 
+                        [color]="element.taux > 10 ? 'warn' : element.taux > 5 ? 'accent' : 'primary'">
+                      </mat-progress-bar>
+                    </div>
+                  </td>
+                </ng-container>
+
+                <tr mat-header-row *matHeaderRowDef="ratesColumns"></tr>
+                <tr mat-row *matRowDef="let row; columns: ratesColumns;"></tr>
+              </table>
+            </div>
+          </mat-card-content>
+        </mat-card>
+      </div>
+    </mat-tab>
+
+    <!-- Onglet Enregistrements -->
+    <mat-tab label="Enregistrements">
+      <div class="tab-content">
+        <mat-card>
+          <mat-card-header>
+            <mat-card-title>Données d'Enregistrements</mat-card-title>
+            <mat-card-subtitle>Détail des enregistrements par prestataire et agent</mat-card-subtitle>
+          </mat-card-header>
+          <mat-card-content>
+            <div class="table-container">
+              <table mat-table [dataSource]="filteredEnrData" class="data-table">
+                <ng-container matColumnDef="prestataire">
+                  <th mat-header-cell *matHeaderCellDef>Prestataire</th>
+                  <td mat-cell *matCellDef="let element">{{ element.prestataire }}</td>
+                </ng-container>
+
+                <ng-container matColumnDef="agent">
+                  <th mat-header-cell *matHeaderCellDef>Agent</th>
+                  <td mat-cell *matCellDef="let element">{{ element.agent }}</td>
+                </ng-container>
+
+                <ng-container matColumnDef="login">
+                  <th mat-header-cell *matHeaderCellDef>Login</th>
+                  <td mat-cell *matCellDef="let element">{{ element.login }}</td>
+                </ng-container>
+
+                <ng-container matColumnDef="nombre_enregistrements">
+                  <th mat-header-cell *matHeaderCellDef>Nombre d'Enregistrements</th>
+                  <td mat-cell *matCellDef="let element">{{ element.nombre_enregistrements | number }}</td>
+                </ng-container>
+
+                <ng-container matColumnDef="date">
+                  <th mat-header-cell *matHeaderCellDef>Date</th>
+                  <td mat-cell *matCellDef="let element">{{ element.date }}</td>
+                </ng-container>
+
+                <tr mat-header-row *matHeaderRowDef="enrColumns"></tr>
+                <tr mat-row *matRowDef="let row; columns: enrColumns;"></tr>
+              </table>
+            </div>
+          </mat-card-content>
+        </mat-card>
+      </div>
+    </mat-tab>
+
+    <!-- Onglet Anomalies -->
+    <mat-tab label="Anomalies">
+      <div class="tab-content">
+        <mat-card>
+          <mat-card-header>
+            <mat-card-title>Données d'Anomalies</mat-card-title>
+            <mat-card-subtitle>Détail des anomalies par prestataire et agent</mat-card-subtitle>
+          </mat-card-header>
+          <mat-card-content>
+            <div class="table-container">
+              <table mat-table [dataSource]="filteredAnoData" class="data-table">
+                <ng-container matColumnDef="prestataire">
+                  <th mat-header-cell *matHeaderCellDef>Prestataire</th>
+                  <td mat-cell *matCellDef="let element">{{ element.prestataire }}</td>
+                </ng-container>
+
+                <ng-container matColumnDef="agent">
+                  <th mat-header-cell *matHeaderCellDef>Agent</th>
+                  <td mat-cell *matCellDef="let element">{{ element.agent }}</td>
+                </ng-container>
+
+                <ng-container matColumnDef="login">
+                  <th mat-header-cell *matHeaderCellDef>Login</th>
+                  <td mat-cell *matCellDef="let element">{{ element.login }}</td>
+                </ng-container>
+
+                <ng-container matColumnDef="nombre_anomalies">
+                  <th mat-header-cell *matHeaderCellDef>Nombre d'Anomalies</th>
+                  <td mat-cell *matCellDef="let element">{{ element.nombre_anomalies | number }}</td>
+                </ng-container>
+
+                <ng-container matColumnDef="type_anomalie">
+                  <th mat-header-cell *matHeaderCellDef>Type d'Anomalie</th>
+                  <td mat-cell *matCellDef="let element">{{ element.type_anomalie }}</td>
+                </ng-container>
+
+                <ng-container matColumnDef="date">
+                  <th mat-header-cell *matHeaderCellDef>Date</th>
+                  <td mat-cell *matCellDef="let element">{{ element.date }}</td>
+                </ng-container>
+
+                <tr mat-header-row *matHeaderRowDef="anoColumns"></tr>
+                <tr mat-row *matRowDef="let row; columns: anoColumns;"></tr>
+              </table>
+            </div>
+          </mat-card-content>
+        </mat-card>
+      </div>
+    </mat-tab>
+  </mat-tab-group>
+
+  <!-- Actions -->
+  <mat-card class="actions-card">
+    <mat-card-content>
+      <div class="actions-container">
+        <button mat-raised-button color="primary" (click)="exportToExcel()">
+          <mat-icon>download</mat-icon>
+          Exporter vers Excel
+        </button>
+        <button mat-raised-button color="accent" (click)="exportToExcel()">
+          <mat-icon>picture_as_pdf</mat-icon>
+          Exporter vers PDF
+        </button>
+      </div>
+    </mat-card-content>
+  </mat-card>
+</div>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+

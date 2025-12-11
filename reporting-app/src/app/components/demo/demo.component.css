@@ -1,0 +1,170 @@
+.demo-card {
+  max-width: 1000px;
+  margin: 20px auto;
+}
+
+.features-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  gap: 20px;
+  padding: 20px 0;
+}
+
+.feature-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  padding: 20px;
+  border: 1px solid #e0e0e0;
+  border-radius: 8px;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.feature-item:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+}
+
+.feature-icon {
+  font-size: 48px;
+  color: #2196F3;
+  margin-bottom: 15px;
+}
+
+.feature-item h3 {
+  margin: 0 0 10px 0;
+  color: #333;
+  font-size: 18px;
+  font-weight: 500;
+}
+
+.feature-item p {
+  margin: 0;
+  color: #666;
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.color-demo {
+  padding: 20px 0;
+}
+
+.color-demo h3 {
+  margin-bottom: 20px;
+  color: #333;
+}
+
+.taux-examples {
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+}
+
+.taux-example {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 15px 20px;
+  border-radius: 8px;
+  font-weight: 500;
+}
+
+.taux-value {
+  font-size: 18px;
+  font-weight: 600;
+}
+
+.taux-description {
+  font-size: 14px;
+}
+
+.data-structure {
+  padding: 20px 0;
+}
+
+.data-structure h3 {
+  margin-bottom: 20px;
+  color: #333;
+}
+
+.structure-info p {
+  margin-bottom: 15px;
+  color: #666;
+  line-height: 1.5;
+}
+
+.structure-info ul {
+  margin: 0;
+  padding-left: 20px;
+}
+
+.structure-info li {
+  margin-bottom: 8px;
+  color: #666;
+  line-height: 1.5;
+}
+
+.structure-info strong {
+  color: #333;
+  font-weight: 600;
+}
+
+/* Responsive design */
+@media (max-width: 768px) {
+  .features-grid {
+    grid-template-columns: 1fr;
+  }
+  
+  .taux-example {
+    flex-direction: column;
+    gap: 10px;
+    text-align: center;
+  }
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+

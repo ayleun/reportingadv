@@ -1,0 +1,65 @@
+<div *ngIf="results" class="results-container">
+  <!-- Header avec boutons d'export -->
+  <div class="export-header">
+    <h2>Résultats du traitement</h2>
+    <div class="export-buttons">
+      <button mat-raised-button color="accent" (click)="exportToExcel()">
+        <mat-icon>download</mat-icon>
+        Exporter Excel
+      </button>
+      <button mat-raised-button color="warn" (click)="exportToPDF()">
+        <mat-icon>picture_as_pdf</mat-icon>
+        Exporter PDF
+      </button>
+    </div>
+  </div>
+
+  <!-- Conteneur principal avec tous les DR -->
+  <div class="results-blocks">
+    <!-- Boucle sur tous les DR -->
+    <div *ngFor="let drKey of drKeys" class="dr-container">
+      <mat-card class="result-block">
+        <mat-card-header>
+          <mat-card-title>{{ drKey.toUpperCase() }}</mat-card-title>
+          <mat-card-subtitle>Résultats du {{ drKey }}</mat-card-subtitle>
+        </mat-card-header>
+        
+        <mat-card-content>
+          <!-- Total global pour ce DR -->
+          <div class="total-summary">
+            <h3>Total Global</h3>
+            <div class="total-stats">
+              <div class="stat-item">
+                <span class="stat-label">ENR:</span>
+                <span class="stat-value">{{ results[drKey].total.enr | number }}</span>
+              </div>
+              <div class="stat-item">
+                <span class="stat-label">ANO:</span>
+                <span class="stat-value">{{ results[drKey].total.ano | number }}</span>
+              </div>
+              <div class="stat-item">
+                <span class="stat-label">TAUX:</span>
+                <span class="stat-value" [ngClass]="getTauxClass(results[drKey].total.taux)">
+                  {{ formatTaux(results[drKey].total.taux) }}
+                </span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Tableaux groupés par DR avec pagination virtuelle -->
+          <div class="grouped-tables">
+            <div *ngFor="let dr of getDRKeysForDR(drKey)" class="dr-group">
+              <h4>DR: {{ dr }} ({{ (groupedData[drKey][dr] || []).length }} logins)</h4>
+              <div class="table-container">
+                <app-virtual-scroll-table
+                  [data]="groupedData[drKey][dr] || []"
+                  [displayedColumns]="displayedColumns">
+                </app-virtual-scroll-table>
+              </div>
+            </div>
+          </div>
+        </mat-card-content>
+      </mat-card>
+    </div>
+  </div>
+</div>

@@ -1,0 +1,392 @@
+<div class="provider-page-container">
+  <!-- En-tête moderne -->
+  <div class="page-header">
+    <div class="header-content">
+      <div class="header-title-section">
+        <div class="header-icon">
+          <i class="material-icons">business</i>
+        </div>
+        <div class="header-text">
+          <h1>Récapitulatif Global des Anomalies par Prestataire</h1>
+          <p>Analyse détaillée des anomalies par prestataire, type et volume</p>
+        </div>
+      </div>
+      <div class="header-actions">
+        <button class="btn btn-modern btn-export" (click)="exportData()" [disabled]="!hasData">
+          <i class="material-icons">file_download</i>
+          <span>Exporter</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+<div class="provider-table-container">
+
+  <!-- Message si pas de données -->
+  <div class="no-data-message" *ngIf="!hasData && !isLoading">
+    <div class="no-data-content">
+      <div class="no-data-icon">📊</div>
+      <h3>Aucune donnée uploadée</h3>
+      <p>Pour voir le récapitulatif des anomalies par prestataire, veuillez d'abord uploader vos fichiers ENR et ANO.</p>
+      <button class="btn btn-primary" (click)="goBack()">
+        📤 Aller à l'upload
+      </button>
+    </div>
+  </div>
+
+  <!-- Indicateur de chargement -->
+  <div class="loading-indicator" *ngIf="isLoading">
+    <div class="spinner"></div>
+    <span>Traitement des données en cours...</span>
+  </div>
+
+  <!-- RÉCAPITULATIF GLOBAL DES ANOMALIES -->
+  <div class="anomaly-summary-section" *ngIf="hasData && !isLoading">
+    <div class="summary-card">
+      <div class="summary-header">
+        <div class="header-icon-large">
+          <i class="material-icons">assessment</i>
+        </div>
+        <div class="header-text-content">
+          <h2>RÉCAPITULATIF GLOBAL DES ANOMALIES</h2>
+          <p class="header-subtitle">Vue d'ensemble des performances globales par prestataire</p>
+        </div>
+      </div>
+      <div class="summary-content">
+        <div class="summary-info-box">
+          <div class="info-icon">
+            <i class="material-icons">info</i>
+          </div>
+          <p>Ce rapport permet de dégager le taux global des anomalies suivant le volume des enregistrements pour les prestataires ITR, AFRICSECURIM et XPERIENZ.</p>
+        </div>
+        <div class="summary-metrics">
+          <div class="metric-box teal">
+            <div class="metric-icon">
+              <i class="material-icons">warning</i>
+            </div>
+            <div class="metric-content">
+              <div class="metric-label">ANOMALIES</div>
+              <div class="metric-value">{{ globalAnomalyStats.totalAnomalies | number }}</div>
+            </div>
+          </div>
+          <div class="metric-box teal">
+            <div class="metric-icon">
+              <i class="material-icons">description</i>
+            </div>
+            <div class="metric-content">
+              <div class="metric-label">ENREGISTREMENTS</div>
+              <div class="metric-value">{{ globalAnomalyStats.totalEnregistrements | number }}</div>
+            </div>
+          </div>
+          <div class="metric-box orange">
+            <div class="metric-icon">
+              <i class="material-icons">trending_up</i>
+            </div>
+            <div class="metric-content">
+              <div class="metric-label">TAUX</div>
+              <div class="metric-value">{{ globalAnomalyStats.tauxGlobal | number:'1.1-1' }}%</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ANOMALIES PAR PRESTATAIRE -->
+  <div class="anomalies-by-provider-section" *ngIf="hasData && !isLoading && anomaliesByProvider.length > 0">
+    <div class="provider-anomalies-card">
+      <div class="provider-anomalies-header">
+        <div class="provider-header-icon">
+          <i class="material-icons">business</i>
+        </div>
+        <div class="provider-header-text">
+          <h2>ANOMALIES PAR PRESTATAIRE</h2>
+          <p class="provider-subtitle">Répartition globale des anomalies par prestataire</p>
+        </div>
+      </div>
+      <div class="provider-anomalies-content">
+        <div class="provider-table-container">
+          <table class="provider-anomalies-table">
+            <thead>
+              <tr>
+                <th>PRESTATAIRE</th>
+                <th class="text-center">ENR</th>
+                <th class="text-center">ANO</th>
+                <th class="text-center">TAUX</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr *ngFor="let provider of anomaliesByProvider; let i = index" [class]="'row-' + (i % 2)">
+                <td class="provider-name"><strong>{{ provider.provider }}</strong></td>
+                <td class="text-center">{{ provider.enr | number }}</td>
+                <td class="text-center">{{ provider.ano | number }}</td>
+                <td class="text-center">
+                  <span class="taux-badge" [style.background-color]="getProviderBarColor(provider.provider)">
+                    {{ provider.taux | number:'1.1-1' }}%
+                  </span>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="provider-chart-container">
+          <div class="provider-chart-header">
+            <h4>TAUX GLOBAL DES ANOMALIES PAR PRESTATAIRE</h4>
+          </div>
+          <div class="provider-chart-bars-horizontal">
+            <div class="provider-bar-item-horizontal" *ngFor="let provider of anomaliesByProvider; let i = index">
+              <div class="provider-bar-label-horizontal">{{ provider.provider }}</div>
+              <div class="provider-bar-wrapper-horizontal">
+                <div class="provider-bar-horizontal" 
+                     [style.width.%]="getProviderBarWidth(provider.taux)"
+                     [style.background-color]="getProviderBarColor(provider.provider)">
+                  <span class="provider-bar-value-horizontal">{{ provider.taux | number:'1.1-1' }}%</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- DÉTAILS PAR PRESTATAIRE : GROUPÉ PAR AGENCE (PLIABLE/DÉPLIABLE) -->
+  <div class="provider-details-section" *ngIf="hasData && !isLoading && anomaliesByProvider.length > 0">
+    <div class="provider-details-container" *ngFor="let provider of anomaliesByProvider">
+      <div class="provider-details-card">
+        <div class="provider-details-header">
+          <h2>Détails pour {{ provider.provider }}</h2>
+          <span class="provider-count">{{ getAgenciesForProvider(provider.provider).length }} agences</span>
+        </div>
+        <div class="provider-details-content">
+          <div class="agency-accordion">
+            <div class="agency-item" *ngFor="let agency of getAgenciesForProvider(provider.provider)">
+              <!-- En-tête de l'agence (cliquable pour plier/déplier) -->
+              <div class="agency-header" (click)="toggleAgency(provider.provider, agency)">
+                <div class="agency-header-left">
+                  <i class="material-icons expand-icon" 
+                     [class.expanded]="isAgencyExpanded(provider.provider, agency)">
+                    {{ isAgencyExpanded(provider.provider, agency) ? 'expand_less' : 'expand_more' }}
+                  </i>
+                  <span class="agency-name"><strong>{{ agency }}</strong></span>
+                </div>
+                <div class="agency-header-right">
+                  <span class="agency-total-enr">{{ getAgencyTotalEnr(provider.provider, agency) | number }}</span>
+                  <span class="agency-total-ano">{{ getAgencyTotalAno(provider.provider, agency) | number }}</span>
+                  <span class="agency-total-taux" 
+                        [style.background-color]="getTauxColorForDetail(getAgencyTotalTaux(provider.provider, agency))"
+                        [style.color]="getTauxTextColor(getAgencyTotalTaux(provider.provider, agency))">
+                    {{ getAgencyTotalTaux(provider.provider, agency) | number:'1.2-2' }}%
+                  </span>
+                </div>
+              </div>
+              
+              <!-- Contenu déplié (liste des agents) -->
+              <div class="agency-content" *ngIf="isAgencyExpanded(provider.provider, agency)">
+                <table class="agency-agents-table">
+                  <thead>
+                    <tr>
+                      <th>AGENT</th>
+                      <th class="text-center">ENR</th>
+                      <th class="text-center">ANO</th>
+                      <th class="text-center">TAUX</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr *ngFor="let agentData of getAgencyAgents(provider.provider, agency); let i = index" [class]="'row-' + (i % 2)">
+                      <td>{{ agentData.agent }}</td>
+                      <td class="text-center">{{ agentData.enr | number }}</td>
+                      <td class="text-center">{{ agentData.ano | number }}</td>
+                      <td class="text-center">
+                        <span class="taux-badge-small" 
+                              [style.background-color]="getTauxColorForDetail(agentData.taux)"
+                              [style.color]="getTauxTextColor(agentData.taux)">
+                          {{ agentData.taux | number:'1.2-2' }}%
+                        </span>
+                      </td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- RÉCAPITULATIF DES ANOMALIES PAR PRESTATAIRE -->
+  <div class="provider-recap-section" *ngIf="hasData && !isLoading && anomaliesByProvider.length > 0">
+    <div class="provider-recap-container" *ngFor="let provider of anomaliesByProvider" [attr.data-provider]="provider.provider">
+      <div class="provider-recap-card" [id]="'provider-block-' + provider.provider">
+        <!-- En-tête avec titre et badge prestataire -->
+        <div class="provider-recap-header-banner">
+          <h2 class="provider-recap-title">RECAPITULATIF DES ANOMALIES</h2>
+          <!-- Badge prestataire dans le coin supérieur droit (forme losange) -->
+          <div class="provider-recap-badge-diamond">
+            <span>{{ provider.provider }}</span>
+          </div>
+          <!-- Bouton d'impression -->
+          <button class="btn-print-provider" (click)="printProviderBlock(provider.provider)" [title]="'Imprimer le récapitulatif ' + provider.provider">
+            <i class="material-icons">print</i>
+            <span>Imprimer</span>
+          </button>
+        </div>
+        
+        <!-- Contenu : TOP 5 côte à côte -->
+        <div class="provider-recap-content">
+          <div class="provider-recap-grid">
+            <!-- TOP 5 PAR AGENCES/FP -->
+            <div class="provider-recap-table-card" *ngIf="getTop5AgenciesForProvider(provider.provider).length > 0">
+              <div class="provider-recap-table-header">
+                <h3>TOP 5 PAR AGENCES/FP</h3>
+              </div>
+              <table class="provider-recap-table">
+                <thead>
+                  <tr>
+                    <th>AGENCE</th>
+                    <th class="text-center">ENR</th>
+                    <th class="text-center">ANO</th>
+                    <th class="text-center">TAUX</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr *ngFor="let agency of getTop5AgenciesForProvider(provider.provider)">
+                    <td>{{ agency.agence }}</td>
+                    <td class="text-center">{{ agency.enr | number }}</td>
+                    <td class="text-center">{{ agency.ano | number }}</td>
+                    <td class="text-center">
+                      <span class="taux-badge-small" 
+                            [style.background-color]="getTauxColorForDetail(agency.taux)"
+                            [style.color]="getTauxTextColor(agency.taux)">
+                        {{ agency.taux | number:'1.0-0' }}%
+                      </span>
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+            
+            <!-- TOP 5 PAR TYPES D'ANOMALIES -->
+            <div class="provider-recap-table-card" *ngIf="getTop5AnomaliesForProvider(provider.provider).length > 0">
+              <div class="provider-recap-table-header">
+                <h3>TOP 5 PAR TYPES D'ANOMALIES</h3>
+              </div>
+              <table class="provider-recap-table">
+                <thead>
+                  <tr>
+                    <th>TYPE D'ANOMALIE</th>
+                    <th class="text-center">VOLUME</th>
+                    <th class="text-center">TAUX</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr *ngFor="let anomaly of getTop5AnomaliesForProvider(provider.provider)">
+                    <td>{{ anomaly.type }}</td>
+                    <td class="text-center">{{ anomaly.volume | number }}</td>
+                    <td class="text-center">
+                      <span class="taux-badge-small" 
+                            [style.background-color]="getTauxColorForAnomalyType(anomaly.type, getAnomalyTypeTauxForProvider(provider.provider, anomaly.volume))"
+                            [style.color]="getTauxTextColorForAnomalyType(getAnomalyTypeTauxForProvider(provider.provider, anomaly.volume))">
+                        {{ getAnomalyTypeTauxForProvider(provider.provider, anomaly.volume) | number:'1.1-1' }}%
+                      </span>
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TOP 5 PAR AGENCES ET FRANCHISES (GLOBAL) -->
+  <div class="top5-agencies-section" *ngIf="hasData && !isLoading && top5Agencies.length > 0">
+    <div class="top5-card">
+      <div class="top5-header">
+        <div class="top5-header-icon">
+          <i class="material-icons">business</i>
+        </div>
+        <h3>TOP 5 PAR AGENCES ET FRANCHISES</h3>
+      </div>
+        <div class="top5-content-agencies">
+          <table class="top5-agencies-table">
+            <thead>
+              <tr>
+                <th>AGENCES/CC</th>
+                <th class="text-center">ENR</th>
+                <th class="text-center">ANO</th>
+                <th class="text-center">TAUX</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr *ngFor="let agency of top5Agencies; let i = index" [class]="'row-' + (i % 2)">
+                <td class="agency-name"><strong>{{ agency.agence }}</strong></td>
+                <td class="text-center">{{ agency.enr | number }}</td>
+                <td class="text-center">{{ agency.ano | number }}</td>
+                <td class="text-center">
+                  <span class="taux-badge" [style.background-color]="getTauxColor(agency.taux)">
+                    {{ agency.taux | number:'1.1-1' }}%
+                  </span>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+  <!-- TOP 5 PAR TYPES D'ANOMALIES (GLOBAL) -->
+  <div class="top5-section" *ngIf="hasData && !isLoading && top5Anomalies.length > 0">
+    <div class="top5-card">
+      <div class="top5-header">
+        <div class="top5-header-icon">
+          <i class="material-icons">category</i>
+        </div>
+        <h3>TOP 5 PAR TYPES D'ANOMALIES</h3>
+      </div>
+      <div class="top5-content">
+        <div class="top5-table-container">
+          <table class="top5-table">
+            <thead>
+              <tr>
+                <th>TYPES D'ANOMALIES</th>
+                <th class="text-center">ANO</th>
+                <th class="text-center">TAUX</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr *ngFor="let anomaly of top5Anomalies; let i = index">
+                <td>{{ anomaly.type }}</td>
+                <td class="text-center">
+                  <strong>{{ anomaly.volume | number }}</strong>
+                </td>
+                <td class="text-center">
+                  <span class="taux-badge" [style.background-color]="getTauxColorForAnomalyType(anomaly.type)">
+                    {{ getAnomalyTypeTaux(anomaly.volume) | number:'1.2-2' }}%
+                  </span>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="top5-chart-container">
+          <div class="chart-bars">
+            <div class="bar-item" *ngFor="let anomaly of top5Anomalies; let i = index">
+              <div class="bar-label">{{ anomaly.type }}</div>
+              <div class="bar-wrapper">
+                <div class="bar" 
+                     [style.width.%]="getAnomalyBarWidth(anomaly.volume)"
+                     [style.background-color]="getAnomalyBarColor(anomaly.type)">
+                  <span class="bar-value">{{ anomaly.volume }}</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+</div>

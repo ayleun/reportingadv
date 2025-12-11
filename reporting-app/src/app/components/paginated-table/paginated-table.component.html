@@ -1,0 +1,74 @@
+<div class="paginated-table-container">
+  <div class="table-wrapper">
+    <table mat-table [dataSource]="displayedData" class="paginated-table">
+      <ng-container *ngFor="let column of columns" [matColumnDef]="column">
+        <th mat-header-cell *matHeaderCellDef>{{ column | titlecase }}</th>
+        <td mat-cell *matCellDef="let element" 
+            [ngClass]="isTauxColumn(column) ? getTauxClass(getColumnValue(element, column)) : ''">
+          <span *ngIf="isTauxColumn(column)">{{ formatTaux(getColumnValue(element, column)) }}</span>
+          <span *ngIf="!isTauxColumn(column)">{{ getColumnValue(element, column) | number }}</span>
+        </td>
+      </ng-container>
+
+      <tr mat-header-row *matHeaderRowDef="columns"></tr>
+      <tr mat-row *matRowDef="let row; columns: columns;"></tr>
+    </table>
+  </div>
+
+  <mat-paginator 
+    *ngIf="showPaginator && data.length > pageSize"
+    [length]="totalLength"
+    [pageSize]="pageSize"
+    [pageIndex]="currentPage"
+    [pageSizeOptions]="pageSizeOptions"
+    [showFirstLastButtons]="true"
+    (page)="onPageChange($event)"
+    class="table-paginator">
+  </mat-paginator>
+</div>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+

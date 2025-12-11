@@ -1,0 +1,545 @@
+<div class="anomaly-page-container">
+  <!-- En-tête moderne -->
+  <div class="page-header">
+    <div class="header-content">
+      <div class="header-title-section">
+        <div class="header-icon">
+          <i class="material-icons">assessment</i>
+        </div>
+        <div class="header-text">
+          <h1>Récapitulatif Global des Anomalies</h1>
+          <p>Analyse détaillée des anomalies par type et volume</p>
+        </div>
+      </div>
+      <div class="header-actions">
+        <div class="export-menu-container">
+          <button class="btn btn-modern btn-export" (click)="toggleExportMenu()" [disabled]="!hasData">
+            <i class="material-icons">file_download</i>
+            <span>Exporter</span>
+            <i class="material-icons" style="font-size: 18px; margin-left: 5px;">arrow_drop_down</i>
+          </button>
+          <div class="export-menu" *ngIf="showExportMenu">
+            <button class="export-menu-item" (click)="exportToPDF()">
+              <i class="material-icons">picture_as_pdf</i>
+              <span>Exporter en PDF</span>
+            </button>
+            <button class="export-menu-item" (click)="exportToExcel()">
+              <i class="material-icons">table_chart</i>
+              <span>Exporter en Excel</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Statistiques principales -->
+  <!-- <div class="main-stats-section" *ngIf="!isLoading">
+    <div class="main-stats-container">
+      <div class="main-stat-card">
+        <div class="main-stat-icon">
+          <i class="material-icons">description</i>
+        </div>
+        <div class="main-stat-content">
+          <div class="main-stat-label">ANOMALIES</div>
+          <div class="main-stat-value">{{ globalAnomalyStats.totalAnomalies | number }}</div>
+        </div>
+      </div>
+      <div class="main-stat-card">
+        <div class="main-stat-icon">
+          <i class="material-icons">trending_up</i>
+        </div>
+        <div class="main-stat-content">
+          <div class="main-stat-label">ENREGISTREMENTS</div>
+          <div class="main-stat-value">{{ globalAnomalyStats.totalEnregistrements | number }}</div>
+        </div>
+      </div>
+      <div class="main-stat-card">
+        <div class="main-stat-icon">
+          <i class="material-icons">trending_up</i>
+        </div>
+        <div class="main-stat-content">
+          <div class="main-stat-label">TAUX</div>
+          <div class="main-stat-value">{{ globalAnomalyStats.tauxGlobal | number:'1.1-1' }}%</div>
+        </div>
+      </div>
+    </div>
+  </div> -->
+
+<div class="anomaly-table-container">
+
+  <!-- Message si pas de données -->
+  <div class="no-data-message" *ngIf="!hasData && !isLoading">
+    <div class="no-data-content">
+      <div class="no-data-icon">📊</div>
+      <h3>Aucune donnée uploadée</h3>
+      <p>Pour voir le tableau des anomalies, veuillez d'abord uploader vos fichiers ENR et ANO.</p>
+      <button class="btn btn-primary" routerLink="/upload-table">
+        📤 Aller à l'upload
+      </button>
+    </div>
+  </div>
+
+  <!-- Indicateur de chargement -->
+  <div class="loading-indicator" *ngIf="isLoading">
+    <div class="spinner"></div>
+    <span>Traitement des données en cours...</span>
+  </div>
+
+  <!-- RÉCAPITULATIF GLOBAL DES ANOMALIES -->
+  <div class="anomaly-summary-section" *ngIf="hasData && !isLoading">
+    <div class="summary-card">
+      <div class="summary-header">
+        <div class="header-icon-large">
+          <i class="material-icons">assessment</i>
+        </div>
+        <div class="header-text-content">
+          <h2>RÉCAPITULATIF GLOBAL DES ANOMALIES</h2>
+          <p class="header-subtitle">Vue d'ensemble des performances globales</p>
+        </div>
+      </div>
+      <div class="summary-content">
+        <div class="summary-info-box">
+          <div class="info-icon">
+            <i class="material-icons">info</i>
+          </div>
+          <p>Ce rapport permet de dégager le taux global des anomalies suivant le volume des enregistrements.</p>
+        </div>
+        <div class="summary-metrics">
+          <div class="metric-box teal">
+            <div class="metric-icon">
+              <i class="material-icons">warning</i>
+            </div>
+            <div class="metric-content">
+              <div class="metric-label">ANOMALIES</div>
+              <div class="metric-value">{{ globalAnomalyStats.totalAnomalies | number }}</div>
+            </div>
+          </div>
+          <div class="metric-box teal">
+            <div class="metric-icon">
+              <i class="material-icons">description</i>
+            </div>
+            <div class="metric-content">
+              <div class="metric-label">ENREGISTREMENTS</div>
+              <div class="metric-value">{{ globalAnomalyStats.totalEnregistrements | number }}</div>
+            </div>
+          </div>
+          <div class="metric-box orange">
+            <div class="metric-icon">
+              <i class="material-icons">trending_up</i>
+            </div>
+            <div class="metric-content">
+              <div class="metric-label">TAUX</div>
+              <div class="metric-value">{{ globalAnomalyStats.tauxGlobal | number:'1.1-1' }}%</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+
+
+  <!-- TOP 5 PAR TYPES D'ANOMALIES -->
+  <div class="top5-section" *ngIf="hasData && !isLoading && top5Anomalies.length > 0">
+    <div class="top5-card">
+      <div class="top5-header">
+        <div class="top5-header-icon">
+          <i class="material-icons">category</i>
+        </div>
+        <h3>TOP 5 PAR TYPES D'ANOMALIES</h3>
+      </div>
+      <div class="top5-content">
+        <div class="top5-table-container">
+          <table class="top5-table">
+            <thead>
+              <tr>
+                <th>TYPES D'ANOMALIES</th>
+                <th class="text-center">ANO</th>
+                <th class="text-center">TAUX</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr *ngFor="let anomaly of top5Anomalies; let i = index">
+                <td>{{ anomaly.type }}</td>
+                <td class="text-center">
+                  <strong>{{ anomaly.volume | number }}</strong>
+                </td>
+                <td class="text-center">
+                  <span class="taux-badge" [style.background-color]="getTauxColorForAnomalyType(anomaly.type)">
+                    {{ getAnomalyTypeTaux(anomaly.volume) | number:'1.2-2' }}%
+                  </span>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="top5-chart-container">
+          <div class="chart-bars">
+            <div class="bar-item" *ngFor="let anomaly of top5Anomalies; let i = index">
+              <div class="bar-label">{{ anomaly.type }}</div>
+              <div class="bar-wrapper">
+                <div class="bar" 
+                     [style.width.%]="getAnomalyBarWidth(anomaly.volume)"
+                     [style.background-color]="getAnomalyBarColor(anomaly.type)">
+                  <span class="bar-value">{{ anomaly.volume }}</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+
+
+
+  <!-- ANOMALIES PAR DIRECTION REGIONALE (DR) -->
+  <div class="anomalies-by-dr-section" *ngIf="hasData && !isLoading && anomaliesByDR.length > 0">
+    <div class="dr-anomalies-card">
+      <div class="dr-anomalies-header">
+        <div class="dr-header-icon">
+          <i class="material-icons">location_city</i>
+        </div>
+        <div class="dr-header-text">
+          <h2>ANOMALIES PAR DIRECTION REGIONALE (DR)</h2>
+          <p class="dr-subtitle">Répartition globale des anomalies par DR</p>
+        </div>
+      </div>
+      <div class="dr-anomalies-content">
+        <div class="dr-table-container">
+          <table class="dr-anomalies-table">
+            <thead>
+              <tr>
+                <th>DR</th>
+                <th class="text-center">ENR</th>
+                <th class="text-center">ANO</th>
+                <th class="text-center">TAUX</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr *ngFor="let dr of anomaliesByDR; let i = index" [class]="'row-' + (i % 2)">
+                <td class="dr-name"><strong>{{ dr.dr }}</strong></td>
+                <td class="text-center">{{ dr.enr | number }}</td>
+                <td class="text-center">{{ dr.ano | number }}</td>
+                <td class="text-center">
+                  <span class="taux-badge" [style.background-color]="getDRBarColor(dr.dr)">
+                    {{ dr.taux | number:'1.1-1' }}%
+                  </span>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="dr-chart-container">
+          <div class="dr-chart-header">
+            <h4>TAUX GLOBAL DES ANOMALIES PAR DR</h4>
+          </div>
+          <div class="dr-chart-bars-horizontal">
+            <div class="dr-bar-item-horizontal" *ngFor="let dr of anomaliesByDR; let i = index">
+              <div class="dr-bar-label-horizontal">{{ dr.dr }}</div>
+              <div class="dr-bar-wrapper-horizontal">
+                <div class="dr-bar-horizontal" 
+                     [style.width.%]="getDRBarWidth(dr.taux)"
+                     [style.background-color]="getDRBarColor(dr.dr)">
+                  <span class="dr-bar-value-horizontal">{{ dr.taux | number:'1.1-1' }}%</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- RÉCAPITULATIF DES ANOMALIES PAR DR -->
+  <div class="dr-recap-section" *ngIf="hasData && !isLoading && anomaliesByDR.length > 0">
+    <div class="dr-recap-container" *ngFor="let dr of anomaliesByDR">
+      <div class="dr-recap-wrapper">
+        <!-- En-tête avec titre et badge DR -->
+        <div class="dr-recap-header-banner">
+          <h2 class="dr-recap-title">RECAPITULATIF DES ANOMALIES</h2>
+          <!-- Badge DR dans le coin supérieur droit (forme losange) -->
+          <div class="dr-recap-badge-diamond">
+            {{ dr.dr }}
+          </div>
+        </div>
+        
+        <!-- Contenu : TOP 5 côte à côte -->
+        <div class="dr-recap-content-wrapper">
+          <div class="dr-recap-tables-grid">
+            <!-- TOP 5 PAR AGENCES/FP -->
+            <div class="dr-recap-table-wrapper" *ngIf="getTop5AgenciesForDR(dr.dr).length > 0">
+              <div class="dr-recap-table-title">
+                TOP 5 PAR AGENCES/FP
+              </div>
+              <table class="dr-recap-table">
+                <thead>
+                  <tr>
+                    <th>AGENCE</th>
+                    <th class="text-center">ENR</th>
+                    <th class="text-center">ANO</th>
+                    <th class="text-center">TAUX</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr *ngFor="let agency of getTop5AgenciesForDR(dr.dr)">
+                    <td class="agency-name-cell">{{ agency.agence }}</td>
+                    <td class="text-center">{{ agency.enr | number }}</td>
+                    <td class="text-center">{{ agency.ano | number }}</td>
+                    <td class="text-center">
+                      <span class="taux-badge-recap" 
+                            [style.background-color]="getTauxColorForDetail(agency.taux)"
+                            [style.color]="getTauxTextColor(agency.taux)">
+                        {{ agency.taux | number:'1.0-0' }}%
+                      </span>
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+            
+            <!-- TOP 5 PAR TYPES D'ANOMALIES -->
+            <div class="dr-recap-table-wrapper" *ngIf="getTop5AnomaliesForDR(dr.dr).length > 0">
+              <div class="dr-recap-table-title">
+                TOP 5 PAR TYPES D'ANOMALIES
+              </div>
+              <table class="dr-recap-table">
+                <thead>
+                  <tr>
+                    <th>TYPES D'ANOMALIES</th>
+                    <th class="text-center">VOLUME</th>
+                    <th class="text-center">TAUX</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr *ngFor="let anomaly of getTop5AnomaliesForDR(dr.dr)">
+                    <td class="anomaly-type-cell">{{ anomaly.type }}</td>
+                    <td class="text-left">{{ anomaly.volume | number }}</td>
+                    <td class="text-center">
+                      <span class="taux-badge-recap" 
+                            [style.background-color]="getTauxColorForAnomalyType(anomaly.type, getAnomalyTypeTauxForDR(dr.dr, anomaly.volume))"
+                            [style.color]="getTauxTextColorForAnomalyType(getAnomalyTypeTauxForDR(dr.dr, anomaly.volume))">
+                        {{ getAnomalyTypeTauxForDR(dr.dr, anomaly.volume) | number:'1.1-1' }}%
+                      </span>
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- DÉTAIL DES ANOMALIES PAR AGENCES ET FRANCHISES POUR CHAQUE DR -->
+  <div class="dr-details-section" *ngIf="hasData && !isLoading && anomaliesDetailByDR.size > 0">
+    <div class="dr-details-header">
+      <div class="dr-details-icon">
+        <i class="material-icons">list</i>
+      </div>
+      <div class="dr-details-text">
+        <h2>DÉTAIL DES ANOMALIES PAR AGENCES ET FRANCHISES</h2>
+        <p class="dr-details-subtitle">Analyse détaillée par Direction Régionale</p>
+      </div>
+    </div>
+
+    <div class="dr-details-content">
+      <div class="dr-detail-item" *ngFor="let dr of anomaliesByDR" [attr.data-dr]="dr.dr">
+        <div class="dr-detail-card" [id]="'dr-block-' + dr.dr">
+          <div class="dr-detail-card-header" (click)="toggleDRDetails(dr.dr)">
+            <div class="dr-badge">
+              <span class="dr-badge-text">{{ dr.dr }}</span>
+            </div>
+            <div class="dr-detail-stats">
+              <span class="stat-item">
+                <i class="material-icons">description</i>
+                ENR: {{ dr.enr | number }}
+              </span>
+              <span class="stat-item">
+                <i class="material-icons">warning</i>
+                ANO: {{ dr.ano | number }}
+              </span>
+              <span class="stat-item">
+                <i class="material-icons">trending_up</i>
+                Taux: {{ dr.taux | number:'1.1-1' }}%
+              </span>
+            </div>
+            <div class="dr-header-actions">
+              <button class="btn-print-dr" (click)="printDRBlock(dr.dr); $event.stopPropagation()" [title]="'Imprimer le récapitulatif ' + dr.dr">
+                <i class="material-icons">print</i>
+                <span>Imprimer</span>
+              </button>
+              <button class="expand-btn">
+                <i class="material-icons">{{ isDRExpanded(dr.dr) ? 'expand_less' : 'expand_more' }}</i>
+              </button>
+            </div>
+          </div>
+          
+          <div class="dr-detail-card-body" *ngIf="isDRExpanded(dr.dr)">
+            <!-- TOP 5 PAR AGENCES/FP ET TOP 5 PAR TYPES D'ANOMALIES -->
+            <div class="dr-top5-section" *ngIf="getTop5AgenciesForDR(dr.dr).length > 0 || getTop5AnomaliesForDR(dr.dr).length > 0">
+              <div class="dr-top5-grid">
+                <!-- TOP 5 PAR AGENCES/FP -->
+                <div class="dr-top5-card" *ngIf="getTop5AgenciesForDR(dr.dr).length > 0">
+                  <div class="dr-top5-header">
+                    <h4>TOP 5 PAR AGENCES/FP</h4>
+                  </div>
+                  <table class="dr-top5-table">
+                    <thead>
+                      <tr>
+                        <th>AGENCE</th>
+                        <th class="text-center">ENR</th>
+                        <th class="text-center">ANO</th>
+                        <th class="text-center">TAUX</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      <tr *ngFor="let agency of getTop5AgenciesForDR(dr.dr)">
+                        <td>{{ agency.agence }}</td>
+                        <td class="text-center">{{ agency.enr | number }}</td>
+                        <td class="text-center">{{ agency.ano | number }}</td>
+                        <td class="text-center">
+                          <span class="taux-badge-small" 
+                                [style.background-color]="getTauxColorForDetail(agency.taux)"
+                                [style.color]="getTauxTextColor(agency.taux)">
+                            {{ agency.taux | number:'1.0-0' }}%
+                          </span>
+                        </td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+                
+                <!-- TOP 5 PAR TYPES D'ANOMALIES -->
+                <div class="dr-top5-card" *ngIf="getTop5AnomaliesForDR(dr.dr).length > 0">
+                  <div class="dr-top5-header">
+                    <h4>TOP 5 PAR TYPES D'ANOMALIES</h4>
+                  </div>
+                  <table class="dr-top5-table">
+                    <thead>
+                      <tr>
+                        <th>TYPE D'ANOMALIE</th>
+                        <th class="text-center">VOLUME</th>
+                        <th class="text-center">TAUX</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      <tr *ngFor="let anomaly of getTop5AnomaliesForDR(dr.dr)">
+                        <td>{{ anomaly.type }}</td>
+                        <td class="text-center">{{ anomaly.volume | number }}</td>
+                        <td class="text-center">
+                          <span class="taux-badge-small" 
+                                [style.background-color]="getTauxColorForAnomalyType(anomaly.type, getAnomalyTypeTauxForDR(dr.dr, anomaly.volume))"
+                                [style.color]="getTauxTextColorForAnomalyType(getAnomalyTypeTauxForDR(dr.dr, anomaly.volume))">
+                            {{ getAnomalyTypeTauxForDR(dr.dr, anomaly.volume) | number:'1.1-1' }}%
+                          </span>
+                        </td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+            
+            <!-- Détails par agences -->
+            <div class="agencies-detail-grid" *ngIf="getDRDetails(dr.dr).length > 0">
+              <div class="agency-detail-item" *ngFor="let agencyData of getDRDetails(dr.dr)">
+                <div class="agency-detail-header">
+                  <h4 class="agency-name-detail">{{ agencyData.agence }}</h4>
+                  <span class="agency-total-badge">
+                    Total: {{ agencyData.totalAno }} anomalies
+                  </span>
+                </div>
+                <table class="agency-anomalies-table">
+                  <thead>
+                    <tr>
+                      <th>TYPES D'ANOMALIES</th>
+                      <th class="text-center">ANO</th>
+                      <th class="text-center">TAUX</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr *ngFor="let anomaly of agencyData.anomalies; let i = index" [class]="'detail-row-' + (i % 2)">
+                      <td class="anomaly-type-cell">{{ anomaly.type }}</td>
+                      <td class="text-center">{{ anomaly.count | number }}</td>
+                      <td class="text-center">
+                        <span class="taux-badge-small" 
+                              [style.background-color]="getTauxColorForDetail(anomaly.taux)"
+                              [style.color]="getTauxTextColor(anomaly.taux)">
+                          {{ anomaly.taux | number:'1.0-0' }}%
+                        </span>
+                      </td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+
+
+    <!-- TOP 5 PAR AGENCES ET FRANCHISES -->
+    <div class="top5-agencies-section" *ngIf="hasData && !isLoading && top5Agencies.length > 0">
+      <div class="top5-card">
+        <div class="top5-header">
+          <div class="top5-header-icon">
+            <i class="material-icons">business</i>
+          </div>
+          <h3>TOP 5 PAR AGENCES ET FRANCHISES</h3>
+        </div>
+          <div class="top5-content-agencies">
+            <table class="top5-agencies-table">
+              <thead>
+                <tr>
+                  <th>AGENCES/CC</th>
+                  <th class="text-center">ENR</th>
+                  <th class="text-center">ANO</th>
+                  <th class="text-center">TAUX</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr *ngFor="let agency of top5Agencies; let i = index" [class]="'row-' + (i % 2)">
+                  <td class="agency-name"><strong>{{ agency.agence }}</strong></td>
+                  <td class="text-center">{{ agency.enr | number }}</td>
+                  <td class="text-center">{{ agency.ano | number }}</td>
+                  <td class="text-center">
+                    <span class="taux-badge" [style.background-color]="getTauxColor(agency.taux)">
+                      {{ agency.taux | number:'1.1-1' }}%
+                    </span>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+  
+</div>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+

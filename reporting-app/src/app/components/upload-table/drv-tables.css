@@ -1,0 +1,75 @@
+/* === LAYOUT HORIZONTAL POUR TABLEAUX DRV === */
+.drv-grid-container {
+  display: flex;
+  gap: 10px;
+  overflow-x: auto;
+  padding: 10px 0;
+}
+
+.drv-table {
+  flex: 1;
+  min-width: 400px;
+  max-width: 500px;
+  height: 300px;
+  border: 2px solid #ff8c00;
+  background: white;
+}
+
+.drv-header {
+  background-color: #ff8c00;
+  color: white;
+  font-weight: bold;
+  padding: 12px;
+  text-align: center;
+  font-size: 16px;
+}
+
+.drv-table-content {
+  height: 250px;
+  overflow-y: auto;
+}
+
+.drv-table-inner {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 14px;
+}
+
+.drv-table-inner th {
+  background-color: #ff8c00;
+  color: white;
+  padding: 8px 6px;
+  border: 1px solid #000;
+  font-size: 12px;
+  height: 35px;
+}
+
+.drv-th-login { text-align: left; }
+.drv-th-number { text-align: right; }
+
+.drv-table-inner td {
+  padding: 6px 4px;
+  border: 1px solid #000;
+  height: 30px;
+}
+
+.drv-td-login {
+  text-align: left;
+  font-weight: bold;
+  max-width: 200px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.drv-td-number {
+  text-align: right;
+  font-family: monospace;
+}
+
+.drv-taux { font-weight: bold; }
+
+@media (max-width: 1200px) {
+  .drv-grid-container { flex-direction: column; }
+  .drv-table { max-width: 100%; margin-bottom: 15px; }
+}

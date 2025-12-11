@@ -1,0 +1,10 @@
+{
+  "dependencies": {
+    "@swimlane/ngx-charts": "^23.0.1",
+    "ag-grid-angular": "^34.1.2",
+    "ag-grid-community": "^34.1.2",
+    "bootstrap": "^5.3.8",
+    "chart.js": "^4.5.0",
+    "ng2-charts": "^8.0.0"
+  }
+}

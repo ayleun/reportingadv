@@ -1,0 +1,511 @@
+<div class="container-fluid">
+  <!-- Loading State -->
+  <div class="row" *ngIf="isLoading">
+    <div class="col-12">
+      <div class="card">
+        <div class="card-body text-center py-5">
+          <div class="spinner-border text-primary" role="status">
+            <span class="sr-only">Chargement...</span>
+          </div>
+          <h4 class="mt-3">Chargement des données...</h4>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Filtres globaux améliorés -->
+  <div class="row mb-4" *ngIf="!isLoading && (cachedEnrData.length > 0 || cachedAnoData.length > 0)">
+    <div class="col-12">
+      <div class="filters-card">
+        <div class="filters-header">
+          <div class="filters-header-left">
+            <i class="material-icons">filter_list</i>
+            <h5 class="filters-title">Filtres de Recherche</h5>
+          </div>
+          <button class="btn btn-clear-filters" (click)="clearFilters()" *ngIf="selectedDr !== 'all' || selectedProvider !== 'all' || selectedAgency !== 'all' || selectedAgent !== 'all' || searchTerm">
+            <i class="material-icons">clear</i>
+            Effacer
+          </button>
+        </div>
+        <div class="filters-body">
+          <div class="filters-grid">
+            <div class="filter-item">
+              <label class="filter-label">
+                <i class="material-icons filter-icon">location_city</i>
+                Direction Régionale
+              </label>
+              <select class="filter-select" [(ngModel)]="selectedDr" (change)="applyFilters()">
+                <option value="all">Tous les DR</option>
+                <option *ngFor="let dr of drOptions" [value]="dr">{{ dr }}</option>
+              </select>
+            </div>
+            <div class="filter-item">
+              <label class="filter-label">
+                <i class="material-icons filter-icon">business</i>
+                Prestataire
+              </label>
+              <select class="filter-select" [(ngModel)]="selectedProvider" (change)="onProviderChange()">
+                <option value="all">Tous les prestataires</option>
+                <option *ngFor="let provider of providerOptions" [value]="provider">{{ provider }}</option>
+              </select>
+            </div>
+            <div class="filter-item">
+              <label class="filter-label">
+                <i class="material-icons filter-icon">store</i>
+                Agence
+                <small *ngIf="selectedProvider !== 'all'" class="filter-hint">
+                  ({{ selectedProvider }})
+                </small>
+              </label>
+              <select class="filter-select" [(ngModel)]="selectedAgency" (change)="applyFilters()" [disabled]="selectedProvider !== 'all' && agencyOptions.length === 0">
+                <option value="all">
+                  {{ selectedProvider !== 'all' && agencyOptions.length === 0 ? 'Aucune agence' : 'Toutes les agences' }}
+                </option>
+                <option *ngFor="let agency of agencyOptions" [value]="agency">{{ agency }}</option>
+              </select>
+            </div>
+            <div class="filter-item">
+              <label class="filter-label">
+                <i class="material-icons filter-icon">person</i>
+                Agent / Login
+              </label>
+              <select class="filter-select" [(ngModel)]="selectedAgent" (change)="applyFilters()">
+                <option value="all">Tous les agents</option>
+                <option *ngFor="let agent of agentOptions" [value]="agent">{{ agent }}</option>
+              </select>
+            </div>
+            <div class="filter-item filter-search">
+              <label class="filter-label">
+                <i class="material-icons filter-icon">search</i>
+                Recherche globale
+              </label>
+              <div class="search-input-wrapper">
+                <input type="text"
+                       class="filter-search-input"
+                       placeholder="Rechercher dans toutes les colonnes..."
+                       [(ngModel)]="searchTerm"
+                       (keyup.enter)="applyFilters()">
+                <button class="btn btn-search-filter" (click)="applyFilters()">
+                  <i class="material-icons">search</i>
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TABLEAUX DE PERFORMANCE PAR DRV (Réduit quand filtres actifs) -->
+  <div class="row mb-4" 
+       *ngIf="!isLoading && cachedEnrData.length > 0 && cachedAnoData.length > 0"
+       [class.drv-section-collapsed]="hasActiveFilters()">
+    <div class="col-12">
+      <div class="alert alert-info" role="alert">
+        <h5><i class="material-icons">analytics</i> Performance par Login - Groupé par DRV</h5>
+        <p class="mb-0">{{ getDrvList().length }} DRV trouvés</p>
+      </div>
+      <div class="drv-grid-container-enhanced" [class.drv-grid-collapsed]="hasActiveFilters()">
+        <div class="drv-table-enhanced" *ngFor="let drv of getDrvList()">
+          <div class="drv-header-enhanced">
+            <h6 class="drv-title-enhanced">{{ drv }}</h6>
+            <span class="drv-count-enhanced">{{ getPerformanceForDrv(drv).length }} agents</span>
+          </div>
+          <div class="drv-table-content-enhanced">
+            <!-- Contrôles de pagination pour ce DR -->
+            <div class="drv-pagination-controls" *ngIf="getPerformanceForDrv(drv).length > 0">
+              <div class="drv-pagination-info">
+                <label class="drv-pagination-label">Afficher:</label>
+                <select class="drv-pagination-select" 
+                        [ngModel]="getDrItemsPerPage(drv)"
+                        (ngModelChange)="changeDrItemsPerPage(drv, $event)">
+                  <option [value]="5">5</option>
+                  <option [value]="10">10</option>
+                  <option [value]="20">20</option>
+                  <option [value]="50">50</option>
+                </select>
+              </div>
+              <div class="drv-pagination-stats" *ngIf="getDrTotalPages(drv) > 1">
+                <small class="text-muted">
+                  Page {{ getDrCurrentPage(drv) }} / {{ getDrTotalPages(drv) }}
+                  ({{ getDrStartIndex(drv) + 1 }}-{{ getDrEndIndex(drv) }} sur {{ getPerformanceForDrv(drv).length }})
+                </small>
+              </div>
+            </div>
+            <table class="drv-table-inner-enhanced">
+              <thead>
+                <tr>
+                  <th class="drv-th-login-enhanced">LOGIN</th>
+                  <th class="drv-th-number-enhanced">ENR</th>
+                  <th class="drv-th-number-enhanced">ANO</th>
+                  <th class="drv-th-number-enhanced">TAUX</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr *ngFor="let login of getPaginatedPerformanceForDrv(drv)">
+                  <td class="drv-td-login-enhanced">{{ login.login }}</td>
+                  <td class="drv-td-number-enhanced">{{ login.enregistrements }}</td>
+                  <td class="drv-td-number-enhanced">{{ login.anomalies }}</td>
+                  <td class="drv-td-number-enhanced drv-taux-enhanced" 
+                      [style.background-color]="getTauxColor(login.tauxAnomalies)"
+                      [title]="'Performance: ' + login.performance">
+                    {{ formatTaux(login.tauxAnomalies) }}
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+            <!-- Pagination pour ce DR -->
+            <div class="drv-pagination-nav" *ngIf="getDrTotalPages(drv) > 1">
+              <ul class="pagination pagination-sm">
+                <li class="page-item" [class.disabled]="getDrCurrentPage(drv) === 1">
+                  <a class="page-link" (click)="changeDrPage(drv, 1)" [class.disabled]="getDrCurrentPage(drv) === 1">
+                    <i class="material-icons" style="font-size: 16px;">first_page</i>
+                  </a>
+                </li>
+                <li class="page-item" [class.disabled]="getDrCurrentPage(drv) === 1">
+                  <a class="page-link" (click)="changeDrPage(drv, getDrCurrentPage(drv) - 1)">Précédent</a>
+                </li>
+                <li class="page-item" 
+                    *ngFor="let page of getDrPageNumbers(drv)" 
+                    [class.active]="page === getDrCurrentPage(drv)"
+                    [class.disabled]="page === -1">
+                  <a class="page-link" 
+                     *ngIf="page !== -1" 
+                     (click)="changeDrPage(drv, page)">{{ page }}</a>
+                  <span class="page-link" *ngIf="page === -1">...</span>
+                </li>
+                <li class="page-item" [class.disabled]="getDrCurrentPage(drv) === getDrTotalPages(drv)">
+                  <a class="page-link" (click)="changeDrPage(drv, getDrCurrentPage(drv) + 1)">Suivant</a>
+                </li>
+                <li class="page-item" [class.disabled]="getDrCurrentPage(drv) === getDrTotalPages(drv)">
+                  <a class="page-link" (click)="changeDrPage(drv, getDrTotalPages(drv))">
+                    <i class="material-icons" style="font-size: 16px;">last_page</i>
+                  </a>
+                </li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- RÉSUMÉ DES TAUX PAR DR -->
+  <div class="row mb-4" *ngIf="!isLoading && cachedEnrData.length > 0 && cachedAnoData.length > 0">
+    <div class="col-12">
+      <div class="card">
+        <div class="card-header" style="background-color: #ef6c00; color: white;">
+          <h5 class="card-title">
+            <i class="material-icons">analytics</i>
+            Résumé des Performances par Direction Régionale
+          </h5>
+        </div>
+        <div class="card-body">
+          <div class="dr-summary-grid">
+            <div class="dr-summary-item" *ngFor="let dr of getDrSummary()">
+              <div class="dr-summary-header">
+                <h6 class="dr-name">{{ dr.drv }}</h6>
+                <span class="dr-status" 
+                      [style.background-color]="getStatusColor(dr.performance)"
+                      [style.color]="getStatusTextColor(dr.performance)">
+                  {{ dr.performance }}
+                </span>
+              </div>
+              <div class="dr-summary-stats">
+                <div class="stat-row">
+                  <span class="stat-label">Taux moyen:</span>
+                  <span class="stat-value taux-moyen"
+                        [style.background-color]="getTauxColor(dr.tauxMoyen)">
+                    {{ formatTaux(dr.tauxMoyen) }}
+                  </span>
+                </div>
+                <div class="stat-row">
+                  <span class="stat-label">Total ENR:</span>
+                  <span class="stat-value">{{ dr.totalEnr | number }}</span>
+                </div>
+                <div class="stat-row">
+                  <span class="stat-label">Total ANO:</span>
+                  <span class="stat-value">{{ dr.totalAno | number }}</span>
+                </div>
+                <div class="stat-row">
+                  <span class="stat-label">Agents:</span>
+                  <span class="stat-value">{{ dr.nombreAgents }}</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TABLEAUX ENR ET ANO AVEC PAGINATION -->
+  <div class="row mb-4" *ngIf="!isLoading && cachedEnrData.length > 0">
+    <div class="col-12">
+      <div class="card">
+        <div class="card-header" style="background-color: #ef6c00; color: white;">
+          <h5 class="card-title">
+            <i class="material-icons">description</i>
+            Tableau des Enregistrements (ENR)
+          </h5>
+        </div>
+        <div class="card-body">
+          <div class="table-controls-row">
+            <div class="table-info">
+              <i class="material-icons">info</i>
+              <span class="table-info-text">
+                <strong>{{ filteredEnrData.length | number }}</strong> enregistrements filtrés
+              </span>
+            </div>
+            <div class="table-pagination-selector">
+              <label class="pagination-label">Afficher:</label>
+              <select class="pagination-select"
+                      [ngModel]="enrItemsPerPage"
+                      (ngModelChange)="onEnrItemsPerPageChange($event)">
+                <option *ngFor="let size of [25, 50, 100, 200, 500]" [value]="size">{{ size }}</option>
+              </select>
+              <span class="pagination-label">lignes</span>
+            </div>
+          </div>
+          
+          <!-- Tableau ENR -->
+          <div class="table-responsive">
+            <table class="table table-striped table-hover">
+              <thead class="table-dark">
+                <tr>
+                  <th *ngFor="let column of getEnrColumns()" 
+                      [class.sortable]="true"
+                      (click)="sortEnrData(column)"
+                      style="cursor: pointer;">
+                    {{ column }}
+                    <i class="material-icons" 
+                       *ngIf="enrSortColumn === column">
+                      {{ enrSortDirection === 'asc' ? 'arrow_upward' : 'arrow_downward' }}
+                    </i>
+                  </th>
+                </tr>
+                <tr class="column-filters-row">
+                  <td *ngFor="let column of getEnrColumns()" class="column-filter-cell">
+                    <input type="text" 
+                           class="form-control form-control-sm column-filter-input"
+                           [placeholder]="'Filtrer ' + column"
+                           [value]="getEnrColumnFilter(column)"
+                           (input)="onEnrColumnFilterChange(column, $any($event.target).value)"
+                           (keyup.enter)="applyFilters()">
+                  </td>
+                </tr>
+              </thead>
+              <tbody>
+                <tr *ngFor="let row of getPaginatedEnrData()">
+                  <td *ngFor="let column of getEnrColumns()">
+                    <span *ngIf="isDateColumn(column)">{{ formatDateValue(row[column]) }}</span>
+                    <span *ngIf="!isDateColumn(column)">{{ row[column] }}</span>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          
+          <!-- Pagination ENR améliorée -->
+          <nav aria-label="Pagination ENR" class="table-pagination-nav" *ngIf="getEnrTotalPages() > 1">
+            <div class="pagination-wrapper">
+              <div class="pagination-info-section">
+                <div class="pagination-info-box">
+                  <i class="material-icons pagination-icon">list</i>
+                  <div class="pagination-text">
+                    Affichage <strong>{{ filteredEnrData.length === 0 ? 0 : getEnrStartIndex() + 1 }}</strong>
+                    à <strong>{{ getEnrEndIndex() }}</strong>
+                    sur <strong>{{ filteredEnrData.length }}</strong>
+                    <span class="pagination-pages">(Page {{ enrCurrentPage }} / {{ getEnrTotalPages() }})</span>
+                  </div>
+                </div>
+              </div>
+              <div class="pagination-controls-section">
+                <ul class="pagination pagination-modern">
+                  <li class="page-item" [class.disabled]="enrCurrentPage === 1">
+                    <a class="page-link" (click)="changeEnrPage(1)" title="Première page">
+                      <i class="material-icons">first_page</i>
+                    </a>
+                  </li>
+                  <li class="page-item" [class.disabled]="enrCurrentPage === 1">
+                    <a class="page-link" (click)="changeEnrPage(enrCurrentPage - 1)">
+                      <i class="material-icons">chevron_left</i>
+                      Précédent
+                    </a>
+                  </li>
+                  <li class="page-item" 
+                      *ngFor="let page of getEnrPageNumbers()" 
+                      [class.active]="page === enrCurrentPage"
+                      [class.disabled]="page === -1">
+                    <a class="page-link" 
+                       *ngIf="page !== -1" 
+                       (click)="changeEnrPage(page)">{{ page }}</a>
+                    <span class="page-link ellipsis" *ngIf="page === -1">...</span>
+                  </li>
+                  <li class="page-item" [class.disabled]="enrCurrentPage === getEnrTotalPages()">
+                    <a class="page-link" (click)="changeEnrPage(enrCurrentPage + 1)">
+                      Suivant
+                      <i class="material-icons">chevron_right</i>
+                    </a>
+                  </li>
+                  <li class="page-item" [class.disabled]="enrCurrentPage === getEnrTotalPages()">
+                    <a class="page-link" (click)="changeEnrPage(getEnrTotalPages())" title="Dernière page">
+                      <i class="material-icons">last_page</i>
+                    </a>
+                  </li>
+                </ul>
+              </div>
+            </div>
+          </nav>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TABLEAU ANO -->
+  <div class="row mb-4" *ngIf="!isLoading && cachedAnoData.length > 0">
+    <div class="col-12">
+      <div class="card">
+        <div class="card-header" style="background-color: #ef6c00; color: white;">
+          <h5 class="card-title">
+            <i class="material-icons">warning</i>
+            Tableau des Anomalies (ANO)
+          </h5>
+        </div>
+        <div class="card-body">
+          <div class="table-controls-row">
+            <div class="table-info">
+              <i class="material-icons">info</i>
+              <span class="table-info-text">
+                <strong>{{ filteredAnoData.length | number }}</strong> anomalies filtrées
+              </span>
+            </div>
+            <div class="table-pagination-selector">
+              <label class="pagination-label">Afficher:</label>
+              <select class="pagination-select"
+                      [ngModel]="anoItemsPerPage"
+                      (ngModelChange)="onAnoItemsPerPageChange($event)">
+                <option *ngFor="let size of [25, 50, 100, 200, 500]" [value]="size">{{ size }}</option>
+              </select>
+              <span class="pagination-label">lignes</span>
+            </div>
+          </div>
+          
+          <!-- Tableau ANO -->
+          <div class="table-responsive">
+            <table class="table table-striped table-hover">
+              <thead class="table-dark">
+                <tr>
+                  <th *ngFor="let column of getAnoColumns()" 
+                      [class.sortable]="true"
+                      (click)="sortAnoData(column)"
+                      style="cursor: pointer;">
+                    {{ column }}
+                    <i class="material-icons" 
+                       *ngIf="anoSortColumn === column">
+                      {{ anoSortDirection === 'asc' ? 'arrow_upward' : 'arrow_downward' }}
+                    </i>
+                  </th>
+                </tr>
+                <tr class="column-filters-row">
+                  <td *ngFor="let column of getAnoColumns()" class="column-filter-cell">
+                    <input type="text" 
+                           class="form-control form-control-sm column-filter-input"
+                           [placeholder]="'Filtrer ' + column"
+                           [value]="getAnoColumnFilter(column)"
+                           (input)="onAnoColumnFilterChange(column, $any($event.target).value)"
+                           (keyup.enter)="applyFilters()">
+                  </td>
+                </tr>
+              </thead>
+              <tbody>
+                <tr *ngFor="let row of getPaginatedAnoData()">
+                  <td *ngFor="let column of getAnoColumns()">
+                    <span *ngIf="isDateColumn(column)">{{ formatDateValue(row[column]) }}</span>
+                    <span *ngIf="!isDateColumn(column)">{{ row[column] }}</span>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          
+          <!-- Pagination ANO améliorée -->
+          <nav aria-label="Pagination ANO" class="table-pagination-nav" *ngIf="getAnoTotalPages() > 1">
+            <div class="pagination-wrapper">
+              <div class="pagination-info-section">
+                <div class="pagination-info-box">
+                  <i class="material-icons pagination-icon">list</i>
+                  <div class="pagination-text">
+                    Affichage <strong>{{ filteredAnoData.length === 0 ? 0 : getAnoStartIndex() + 1 }}</strong>
+                    à <strong>{{ getAnoEndIndex() }}</strong>
+                    sur <strong>{{ filteredAnoData.length }}</strong>
+                    <span class="pagination-pages">(Page {{ anoCurrentPage }} / {{ getAnoTotalPages() }})</span>
+                  </div>
+                </div>
+              </div>
+              <div class="pagination-controls-section">
+                <ul class="pagination pagination-modern">
+                  <li class="page-item" [class.disabled]="anoCurrentPage === 1">
+                    <a class="page-link" (click)="changeAnoPage(1)" title="Première page">
+                      <i class="material-icons">first_page</i>
+                    </a>
+                  </li>
+                  <li class="page-item" [class.disabled]="anoCurrentPage === 1">
+                    <a class="page-link" (click)="changeAnoPage(anoCurrentPage - 1)">
+                      <i class="material-icons">chevron_left</i>
+                      Précédent
+                    </a>
+                  </li>
+                  <li class="page-item" 
+                      *ngFor="let page of getAnoPageNumbers()" 
+                      [class.active]="page === anoCurrentPage"
+                      [class.disabled]="page === -1">
+                    <a class="page-link" 
+                       *ngIf="page !== -1" 
+                       (click)="changeAnoPage(page)">{{ page }}</a>
+                    <span class="page-link ellipsis" *ngIf="page === -1">...</span>
+                  </li>
+                  <li class="page-item" [class.disabled]="anoCurrentPage === getAnoTotalPages()">
+                    <a class="page-link" (click)="changeAnoPage(anoCurrentPage + 1)">
+                      Suivant
+                      <i class="material-icons">chevron_right</i>
+                    </a>
+                  </li>
+                  <li class="page-item" [class.disabled]="anoCurrentPage === getAnoTotalPages()">
+                    <a class="page-link" (click)="changeAnoPage(getAnoTotalPages())" title="Dernière page">
+                      <i class="material-icons">last_page</i>
+                    </a>
+                  </li>
+                </ul>
+              </div>
+            </div>
+          </nav>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Bouton de diagnostic -->
+  <div class="row mb-4" *ngIf="!isLoading">
+    <div class="col-12 text-center">
+      <button class="btn btn-outline-info" (click)="diagnoseDataStructure()">
+        <i class="material-icons">bug_report</i>
+        Diagnostic des données
+      </button>
+    </div>
+  </div>
+
+  <!-- Message si pas de données -->
+  <div class="row" *ngIf="!isLoading && cachedEnrData.length === 0 && cachedAnoData.length === 0">
+    <div class="col-12">
+      <div class="alert alert-warning text-center" role="alert">
+        <h5><i class="material-icons">warning</i> Aucune donnée disponible</h5>
+        <p class="mb-3">Veuillez d'abord charger des fichiers ENR et ANO sur la page d'accueil.</p>
+        <button class="btn btn-primary" (click)="goBack()">
+          <i class="material-icons">home</i>
+          Retour à l'accueil
+        </button>
+      </div>
+    </div>
+  </div>
+</div>

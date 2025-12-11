@@ -1,0 +1,97 @@
+<mat-card class="demo-card">
+  <mat-card-header>
+    <mat-card-title>Démonstration des fonctionnalités</mat-card-title>
+    <mat-card-subtitle>Découvrez les capacités de l'application</mat-card-subtitle>
+  </mat-card-header>
+  
+  <mat-card-content>
+    <mat-tab-group>
+      <!-- Onglet Fonctionnalités -->
+      <mat-tab label="Fonctionnalités">
+        <div class="features-grid">
+          <div *ngFor="let feature of features" class="feature-item">
+            <mat-icon class="feature-icon">{{ feature.icon }}</mat-icon>
+            <h3>{{ feature.title }}</h3>
+            <p>{{ feature.description }}</p>
+          </div>
+        </div>
+      </mat-tab>
+      
+      <!-- Onglet Mise en forme conditionnelle -->
+      <mat-tab label="Codes couleur">
+        <div class="color-demo">
+          <h3>Exemples de mise en forme conditionnelle</h3>
+          <div class="taux-examples">
+            <div *ngFor="let item of demoData" class="taux-example" [ngClass]="item.class">
+              <span class="taux-value">{{ item.taux }}%</span>
+              <span class="taux-description">{{ item.description }}</span>
+            </div>
+          </div>
+        </div>
+      </mat-tab>
+      
+      <!-- Onglet Structure des données -->
+      <mat-tab label="Structure des données">
+        <div class="data-structure">
+          <h3>Format des fichiers Excel</h3>
+          <div class="structure-info">
+            <p>Vos fichiers Excel doivent contenir les colonnes suivantes :</p>
+            <ul>
+              <li><strong>Login</strong> : Identifiant utilisateur</li>
+              <li><strong>ENR</strong> : Nombre d'enregistrements</li>
+              <li><strong>ANO</strong> : Nombre d'anomalies</li>
+              <li><strong>TAUX</strong> : Taux d'anomalies (calculé automatiquement)</li>
+              <li><strong>DR</strong> : Direction Régionale</li>
+            </ul>
+          </div>
+        </div>
+      </mat-tab>
+    </mat-tab-group>
+  </mat-card-content>
+</mat-card>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
